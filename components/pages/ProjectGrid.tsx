@@ -4,6 +4,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import ShotTransition from "@/components/shared/ShotTransition";
 import { caseStudyImage, getCaseStudy } from "@/lib/case-studies";
 import { newestFirst } from "@/lib/dates";
 import { excerptOf } from "@/lib/html";
@@ -13,6 +15,21 @@ import { itemPath } from "@/lib/wordpress/content-types";
 
 /** How many leading cards span two columns. */
 const WIDE_CARDS = 2;
+
+/** Case study screenshots morph into the case study page; others don't. */
+function MaybeShot({
+  slug,
+  children,
+}: {
+  slug: string | undefined;
+  children: ReactNode;
+}) {
+  return slug ? (
+    <ShotTransition slug={slug}>{children}</ShotTransition>
+  ) : (
+    children
+  );
+}
 
 export default function ProjectGrid({ projects }: { projects: WPProject[] }) {
   if (!projects.length) {
@@ -55,18 +72,20 @@ export default function ProjectGrid({ projects }: { projects: WPProject[] }) {
               href={itemPath("project", project.slug)}
               className="proj-card"
             >
-              <div className="proj-card__img">
-                {src && (
-                  <Image
-                    src={src}
-                    alt={alt}
-                    fill
-                    // The first card is the largest image above the fold (LCP)
-                    priority={i === 0}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                )}
-              </div>
+              <MaybeShot slug={cs && project.slug}>
+                <div className="proj-card__img">
+                  {src && (
+                    <Image
+                      src={src}
+                      alt={alt}
+                      fill
+                      // The first card is the largest image above the fold (LCP)
+                      priority={i === 0}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  )}
+                </div>
+              </MaybeShot>
               <div className="proj-card__body">
                 <span className="proj-card__kind">
                   {cs ? `Case study · ${cs.sector}` : "Project"}

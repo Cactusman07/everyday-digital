@@ -5,6 +5,7 @@
 
 import FaqSection from "@/components/home/FaqSection";
 import HomeScrollEffects from "@/components/home/HomeScrollEffects";
+import LogoWall from "@/components/home/LogoWall";
 import {
   DiveChrome,
   DiveIntro,
@@ -55,6 +56,7 @@ export default async function HomePage() {
         <PlatformMarquee />
         <PriceCount />
         <WorkTrack />
+        <LogoWall />
         <Testimonials testimonials={testimonials} variant="home" />
         <LatestPosts posts={posts} />
         <FaqSection />

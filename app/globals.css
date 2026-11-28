@@ -40,6 +40,7 @@
 @import "./styles/components/scroll-progress.css";
 @import "./styles/components/service-icon.css";
 @import "./styles/home.css";
+@import "./styles/components/logo-wall.css";
 @import "./styles/components/testimonials.css";
 @import "./styles/pages.css";
 @import "./styles/prose.css";
@@ -48,6 +49,10 @@
 @import "./styles/showcase.css";
 @import "./styles/lists.css";
 @import "./styles/components/social-links.css";
+@import "./styles/components/off-the-clock.css";
+
+/* Motion between pages, and the magnetic pull on buttons */
+@import "./styles/layout/page-transitions.css";
 
 /* Theme tokens for Tailwind utilities: each --color-* becomes bg-*, text-*,
    border-* and so on (e.g. text-accent). */

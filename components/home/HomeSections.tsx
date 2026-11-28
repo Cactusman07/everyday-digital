@@ -5,6 +5,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import ShotTransition from "@/components/shared/ShotTransition";
 import type { CSSProperties } from "react";
 import ServiceIcon from "@/components/shared/ServiceIcon";
 import { CASE_STUDIES, caseStudyImage } from "@/lib/case-studies";
@@ -227,14 +228,16 @@ export function WorkTrack() {
           {CASE_STUDIES.map((cs) => (
             <li key={cs.slug} className="dive-pan">
               <Link href={itemPath("project", cs.slug)}>
-                <div className="dive-pan__shot">
-                  <Image
-                    src={caseStudyImage(cs.slug)}
-                    alt={`${cs.client} website`}
-                    fill
-                    sizes="(max-width: 760px) 82vw, 62vw"
-                  />
-                </div>
+                <ShotTransition slug={cs.slug}>
+                  <div className="dive-pan__shot">
+                    <Image
+                      src={caseStudyImage(cs.slug)}
+                      alt={`${cs.client} website`}
+                      fill
+                      sizes="(max-width: 760px) 82vw, 62vw"
+                    />
+                  </div>
+                </ShotTransition>
                 <h3>{cs.client}</h3>
                 <small>{cs.sector}</small>
                 <p>{cs.summary}</p>

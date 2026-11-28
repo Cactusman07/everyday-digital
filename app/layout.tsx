@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import MagneticButtons from "@/components/layout/MagneticButtons";
 import NzDotMap from "@/components/layout/NzDotMap";
 import { SiteJsonLd } from "@/components/seo/JsonLd";
 import { HERO_GRADIENT_LAYERS } from "@/lib/brand";
@@ -104,6 +105,7 @@ export default function RootLayout({
         {/* Header, menu and #root come from the route group layouts */}
         {children}
 
+        <MagneticButtons />
         <Analytics />
         <SpeedInsights />
       </body>

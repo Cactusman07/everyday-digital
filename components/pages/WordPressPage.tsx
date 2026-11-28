@@ -28,6 +28,7 @@ import ProjectGrid from "./ProjectGrid";
 import RecentWork from "./RecentWork";
 import ServiceGrid from "./ServiceGrid";
 import TeamProfiles from "./TeamProfiles";
+import OffTheClock from "./OffTheClock";
 import BookingLink from "@/components/shared/BookingLink";
 
 /** The WordPress list shown on a page, tagged by kind (see PageConfig.listing). */
@@ -49,6 +50,7 @@ function Listing({ listing }: { listing: PageListingData }) {
       return (
         <>
           <FounderProfile />
+          <OffTheClock />
           <RecentWork />
           <AboutValues />
           <TeamProfiles

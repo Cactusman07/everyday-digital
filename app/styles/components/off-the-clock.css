@@ -1,0 +1,147 @@
+/* "Off the clock" on the About page (components/pages/OffTheClock.tsx):
+   two cards, family and sport, with a full-time scoreboard. */
+
+.otc__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.otc__card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 22px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: #1a1a1a;
+}
+.otc__card h3 {
+  margin: 0 0 8px;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  color: #fff;
+}
+.otc__card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.68);
+}
+.otc__icon {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 14px;
+}
+
+/* Family: a warm glow in the corner */
+.otc__card--family {
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      rgba(227, 75, 235, 0.16),
+      transparent 60%
+    ),
+    #1a1a1a;
+}
+.otc__card--family .otc__icon {
+  color: var(--edd-pink);
+}
+
+/* Sport: mown-pitch stripes */
+.otc__card--sport {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(157, 235, 75, 0.045) 0 34px,
+      transparent 34px 68px
+    ),
+    #1a1a1a;
+}
+.otc__card--sport .otc__icon {
+  color: var(--edd-green);
+}
+
+/* Family: house rules, ticked */
+.otc__rules {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.otc__rules li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+.otc__tick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  color: var(--edd-pink);
+}
+
+.scoreboard {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.scoreboard__ft {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--edd-green);
+  color: #050505;
+  font-size: 13px;
+}
+.scoreboard__team {
+  font-size: 20px;
+  color: #fff;
+}
+.scoreboard__team--home {
+  text-align: right;
+}
+.scoreboard__score {
+  font-size: 28px;
+  color: var(--edd-yellow);
+  letter-spacing: 0.04em;
+}
+.scoreboard__goal {
+  grid-column: 2 / -1;
+  justify-self: center;
+  font-family: var(--font-system);
+  text-transform: none;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.otc__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.otc__tags li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(157, 235, 75, 0.35);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12.5px;
+}

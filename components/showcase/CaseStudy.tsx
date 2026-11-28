@@ -11,6 +11,7 @@ import ArticleBody from "@/components/shared/ArticleBody";
 import CaseStudyCards from "@/components/shared/CaseStudyCards";
 import PullQuote from "@/components/shared/PullQuote";
 import Reveal from "@/components/shared/Reveal";
+import ShotTransition from "@/components/shared/ShotTransition";
 import {
   CASE_STUDIES,
   caseStudyImage,
@@ -90,16 +91,18 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
         </Reveal>
       </div>
 
-      <div className="case__hero">
-        <Image
-          src={hero}
-          alt={`${meta.client} website`}
-          fill
-          priority
-          sizes="100vw"
-          className="case__hero-img"
-        />
-      </div>
+      <ShotTransition slug={meta.slug}>
+        <div className="case__hero">
+          <Image
+            src={hero}
+            alt={`${meta.client} website`}
+            fill
+            priority
+            sizes="100vw"
+            className="case__hero-img"
+          />
+        </div>
+      </ShotTransition>
 
       <div className="home-wrap">
         <Reveal className="case__facts" as="ul">
