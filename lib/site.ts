@@ -30,7 +30,7 @@ export const SITE = {
   country: "NZ",
   social: {
     linkedin: "https://www.linkedin.com/company/every-day-digital/",
-    facebook: "https://www.facebook.com/profile.php?id=61596653686910",
+    facebook: "https://www.facebook.com/everydaydigitalnz",
   },
 } as const;
 
