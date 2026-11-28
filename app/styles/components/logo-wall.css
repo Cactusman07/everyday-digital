@@ -118,6 +118,18 @@
   transform: none;
 }
 
+/* Desktop: one row, kept clear of the rope climber that hangs down the
+   right edge of the home page (.climber in home.css: 80px wide, 2.2vw in) */
+@media (width >= 1024px) {
+  .logo-wall__list {
+    flex-wrap: nowrap;
+    max-width: min(1116px, calc(100vw - 2 * (2.2vw + 96px)));
+  }
+  .logo-wall__list > li {
+    flex: 1 1 0;
+  }
+}
+
 /* Phones: two tiles a row, the fifth centred below */
 @media (width < 600px) {
   .logo-wall__list {
