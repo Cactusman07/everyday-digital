@@ -82,7 +82,7 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
     client: "Plow Foods",
     sector: "Food manufacturing · FMCG",
     summary:
-      "An operations portal on top of MYOB for a New Zealand snack maker: orders, stock, production and deliveries in one place. We work inside the business, so we use it every day.",
+      "An operations portal on top of MYOB for an NZ snack maker: orders, stock, production and deliveries in one place. We work inside the business and use it every day.",
     services: ["Custom development", "Automation", "AI"],
     stack: [
       "React",
