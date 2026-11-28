@@ -26,14 +26,14 @@ export default function HomeHero() {
       </div>
       <div
         id="title"
-        className="transition-all duration-500 justify-center block text-7xl sm:text-8xl lg:text-[160px] xl:text-[210px] my-auto"
+        className="transition-all duration-500 justify-center block max-[359px]:text-6xl text-7xl sm:text-8xl lg:text-[160px] xl:text-[210px] my-auto"
       >
         <HeroWordCycle />
         <Link
           href="/about"
           className="hero-about absolute flex items-center gap-3 group"
         >
-          <span className="text-white/70 text-xs uppercase tracking-[0.18em] font-medium transition-colors duration-300 group-hover:text-accent">
+          <span className="whitespace-nowrap text-white/70 text-xs uppercase tracking-[0.18em] font-medium transition-colors duration-300 group-hover:text-accent">
             About our approach
           </span>
           <span className="flex items-center justify-center w-7 h-7 rounded-full border border-white/25 group-hover:border-accent transition-all duration-300">

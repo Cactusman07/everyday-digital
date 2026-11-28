@@ -102,10 +102,25 @@ body:has(.dive-intro) #root .dive-outro {
   border-color: var(--color-accent);
 }
 
-/* Mobile hero: keep both clear of the two-line title */
+/* Mobile hero: the title wraps to two lines, so pin both to the bottom of
+   the title box instead of a percentage that collides with "Digital" on
+   shorter screens */
 @media (width < 768px) {
   .hero-about,
   .hero-pause {
-    top: 72%;
+    top: auto;
+    bottom: 0;
+  }
+}
+
+/* Very narrow phones (320px): use the full width so the About link and the
+   pause button fit on one line */
+@media (width < 360px) {
+  #title {
+    left: 0;
+    right: 0;
+  }
+  .hero-about span:first-child {
+    letter-spacing: 0.08em;
   }
 }

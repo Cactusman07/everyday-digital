@@ -202,7 +202,7 @@ export default function ItemShowcase({
           {intro && <p className="show__intro">{intro}</p>}
           <p className="show__meta">
             {post && <span>{formatDate(post.date)}</span>}
-            <span>{readingMinutes(item.content)} min read</span>
+            {!service && <span>{readingMinutes(item.content)} min read</span>}
             {post &&
               postTags(post).map((t) => (
                 <span key={t} className="chip">

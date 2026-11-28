@@ -14,7 +14,11 @@ export default function HeroButtons() {
   return (
     <div id="ctas" className="inline-flex md:grid z-10 mb-12 gap-4">
       {BUTTONS.map((b) => (
-        <Link key={b.href} href={b.href} className="cta mt-4 p-0 md:w-48 w-36">
+        <Link
+          key={b.href}
+          href={b.href}
+          className="cta mt-4 p-0 md:w-52 w-40 max-[359px]:w-36"
+        >
           <span className="circle" aria-hidden="true">
             <span className="icon arrow" />
           </span>
