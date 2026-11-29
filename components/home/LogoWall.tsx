@@ -31,15 +31,17 @@ export default function LogoWall() {
               <span className="logo-tile__mark">
                 <Image
                   src={clientLogoSrc(c.slug)}
-                  // The name is right below, so the logo itself is decoration
-                  alt=""
+                  alt={`${c.name} logo`}
                   width={c.width}
                   height={c.height}
                   style={{ width: balancedLogoWidth(c) }}
                   sizes="240px"
                 />
               </span>
-              <span className="logo-tile__name">{c.name}</span>
+              {/* The logo's alt text already gives the name to screen readers */}
+              <span className="logo-tile__name" aria-hidden="true">
+                {c.name}
+              </span>
               <span className="logo-tile__kind">
                 {c.kind}
                 <span aria-hidden="true" className="logo-tile__go">

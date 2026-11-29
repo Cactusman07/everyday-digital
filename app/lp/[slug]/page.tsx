@@ -89,7 +89,12 @@ export default async function LandingPageRoute({
       {/* Minimal header: logo home-link only. No nav — one job per page. */}
       <header className="lp__head home-wrap">
         <Link href="/" aria-label={`${SITE.name} home`}>
-          <Image src={logo} alt="" className="w-12 sm:w-14" priority />
+          <Image
+            src={logo}
+            alt={`${SITE.name} logo`}
+            className="w-12 sm:w-14"
+            priority
+          />
         </Link>
         <a href="#enquire" className="btn btn--accent">
           {lp.cta}

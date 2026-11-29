@@ -18,6 +18,8 @@ interface Card {
   title: string;
   summary: string;
   image?: string;
+  /** Describes the image: the WordPress alt text, or the name. */
+  alt: string;
   own: boolean;
   caseStudy: boolean;
 }
@@ -31,15 +33,21 @@ export function exampleCards(
     const project = projects.find((p) => p.slug === slug);
     if (!project) return [];
     const cs = getCaseStudy(slug);
-    const img = project.featuredImage?.node.sourceUrl;
+    const img = project.featuredImage?.node;
+    const title = cs?.client ?? project.title.split(":")[0];
     return [
       {
         slug,
         label: cs?.sector ?? label ?? "Project",
         // "We Were Earth: a story-driven…" → "We Were Earth"
-        title: cs?.client ?? project.title.split(":")[0],
+        title,
         summary: cs?.summary ?? excerptOf(project, 150),
-        image: cs ? caseStudyImage(slug) : isCmsMediaUrl(img) ? img : undefined,
+        image: cs
+          ? caseStudyImage(slug)
+          : isCmsMediaUrl(img?.sourceUrl)
+            ? img.sourceUrl
+            : undefined,
+        alt: cs ? `${title} website` : img?.altText || `${title} screenshot`,
         own: Boolean(cs?.ownBusiness) || /our own/i.test(label ?? ""),
         caseStudy: Boolean(cs),
       },
@@ -68,7 +76,7 @@ export default function ServiceExamples({
               {c.image && (
                 <Image
                   src={c.image}
-                  alt=""
+                  alt={c.alt}
                   fill
                   sizes="(max-width: 760px) 100vw, 33vw"
                   className="work-card__img"

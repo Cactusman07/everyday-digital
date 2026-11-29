@@ -35,7 +35,7 @@ export default function ServiceGrid({ services }: { services: WPService[] }) {
                 isCmsMediaUrl(image) && (
                   <Image
                     src={image}
-                    alt=""
+                    alt={`${item.title} icon`}
                     width={48}
                     height={48}
                     className="w-12 h-12 object-contain content-icon-tint"
