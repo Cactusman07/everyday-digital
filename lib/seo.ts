@@ -16,6 +16,15 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const DEFAULT_OG_ALT = `${SITE.name} — ${SITE.tagline}`;
 export const OG_LOCALE = "en_NZ";
 
+/**
+ * The longest a title written in code should be. The root layout adds
+ * " | Every Day Digital" (20 characters), and Google shows about 60.
+ */
+export const MAX_TITLE_LENGTH = 40;
+
+/** The home page's <title>, before the site name. */
+export const HOME_TITLE = "Web Design & Development in Auckland";
+
 export interface PageMetaInput {
   title: string;
   description?: string;

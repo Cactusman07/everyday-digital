@@ -32,7 +32,7 @@ export interface PageConfig {
 const PAGES: Record<string, PageConfig> = {
   services: {
     seo: {
-      title: "Web Design, Hosting & Automation Services",
+      title: "Web Design, Hosting & Automation",
       description:
         "Website design and development in WordPress and Shopify, eCommerce, hosting, website reviews, AI, automation and site management for New Zealand businesses.",
     },
@@ -45,7 +45,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   projects: {
     seo: {
-      title: "Projects: Websites, Online Stores & Portals",
+      title: "Projects: Websites, Stores & Portals",
       description:
         "Recent work from Every Day Digital: WooCommerce and Shopify stores, WordPress websites and custom business portals for New Zealand businesses.",
     },
@@ -75,7 +75,7 @@ const PAGES: Record<string, PageConfig> = {
   },
   about: {
     seo: {
-      title: "About Us — Auckland Web Design & Development",
+      title: "About Us — Auckland Web Design",
       description:
         "An Auckland web design, development and hosting business. We build and run websites, online stores and automation for New Zealand businesses.",
     },
@@ -109,6 +109,9 @@ const PAGES: Record<string, PageConfig> = {
     },
   },
 };
+
+/** Every page's settings, by slug (for tests). */
+export const PAGE_CONFIGS: Readonly<Record<string, PageConfig>> = PAGES;
 
 export function getPageConfig(slug: string): PageConfig {
   return PAGES[slug] ?? {};

@@ -21,13 +21,13 @@ import JsonLd, { FaqJsonLd, offerCatalog } from "@/components/seo/JsonLd";
 import Testimonials from "@/components/shared/Testimonials";
 import { FAQ } from "@/lib/faq";
 import { PRICES, dollars } from "@/lib/pricing";
-import { pageMetadata } from "@/lib/seo";
+import { HOME_TITLE, pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { getPosts, getTestimonials, safe } from "@/lib/wordpress";
 
 export const metadata = pageMetadata({
   // The root layout's title template adds " | Every Day Digital"
-  title: "Web Design, Development & Hosting in Auckland",
+  title: HOME_TITLE,
   description: `WordPress and Shopify websites, online stores, hosting, AI and automation for NZ businesses. Simple WordPress sites from ${dollars(PRICES.website)} + GST. Auckland, NZ-wide.`,
   path: "/",
   shareTitle: `${SITE.name} — ${SITE.tagline}`,

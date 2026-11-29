@@ -137,9 +137,7 @@ export const projectRoute = defineDetailRoute({
   metadata: (project, { path, image }) => {
     const caseStudy = getCaseStudy(project.slug);
     return {
-      title: caseStudy
-        ? `${caseStudy.client} — ${caseStudy.sector} case study`
-        : project.title,
+      title: caseStudy?.searchTitle ?? project.title,
       description: caseStudy?.summary ?? metaDescription(project),
       path,
       image: project.featuredImage?.node.sourceUrl ?? image,

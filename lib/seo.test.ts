@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { editorSeo, pageMetadata } from "./seo";
+import { CASE_STUDIES } from "./case-studies";
+import { PAGE_CONFIGS } from "./pages";
+import { HOME_TITLE, MAX_TITLE_LENGTH, editorSeo, pageMetadata } from "./seo";
 
 describe("pageMetadata", () => {
   it("keeps site name, locale and a default share image on every page", () => {
@@ -78,5 +80,17 @@ describe("editorSeo", () => {
 
   it("copes with no Yoast data at all", () => {
     expect(editorSeo(post)).toEqual({});
+  });
+});
+
+describe("search titles written in code", () => {
+  const titles = [
+    HOME_TITLE,
+    ...Object.values(PAGE_CONFIGS).flatMap((p) => p.seo?.title ?? []),
+    ...CASE_STUDIES.map((c) => c.searchTitle),
+  ];
+
+  it.each(titles)("%s fits in Google with the site name added", (title) => {
+    expect(title.length).toBeLessThanOrEqual(MAX_TITLE_LENGTH);
   });
 });

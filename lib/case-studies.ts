@@ -6,6 +6,11 @@
 export interface CaseStudyMeta {
   slug: string;
   client: string;
+  /**
+   * The page's search title, before the " | Every Day Digital" the layout
+   * adds. 40 characters at most, so the whole title fits in Google.
+   */
+  searchTitle: string;
   /** The client's public website. Omitted when there isn't one to visit. */
   url?: string;
   sector: string;
@@ -23,6 +28,7 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
   {
     slug: "nz-in-pictures",
     client: "NZ In Pictures",
+    searchTitle: "NZ In Pictures: Photography Print Store",
     url: "https://nzinpictures.co.nz",
     sector: "Photography · Print sales",
     summary:
@@ -51,6 +57,7 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
   {
     slug: "ride-rotorua-store-website",
     client: "Ride Rotorua Store",
+    searchTitle: "Ride Rotorua Store: Bike Shop Website",
     url: "https://riderotoruastore.co.nz",
     sector: "Bike retail · Tourism",
     summary:
@@ -80,6 +87,7 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
   {
     slug: "plow-foods-operations-portal",
     client: "Plow Foods",
+    searchTitle: "Plow Foods: Custom Operations Portal",
     sector: "Food manufacturing · FMCG",
     summary:
       "An operations portal on top of MYOB for an NZ snack maker: orders, stock, production and deliveries in one place. We work inside the business and use it every day.",
@@ -110,6 +118,7 @@ export const CASE_STUDIES: CaseStudyMeta[] = [
   {
     slug: "home-office-space",
     client: "Home Office Space",
+    searchTitle: "Home Office Space: Our Shopify Store",
     url: "https://homeofficespace.co.nz",
     sector: "Ecommerce · Furniture",
     summary:
