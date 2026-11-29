@@ -14,16 +14,19 @@ const ICON_PATHS: Record<(typeof SOCIAL_LINKS)[number]["id"], string> = {
 
 export default function SocialLinks({
   className = "flex md:block relative",
+  itemClassName = "md:mb-3 mr-3",
 }: {
   /** Layout classes; the default stacks the icons on desktop. */
   className?: string;
+  /** Spacing around each icon; the default suits the stacked layout. */
+  itemClassName?: string;
 }) {
   return (
     <div className={`social-links ${className} bottom-0 left-0 md:left-5 z-20`}>
       {SOCIAL_LINKS.map((i) => (
         <a
           key={i.id}
-          className="social-icon md:mb-3 mr-3"
+          className={`social-icon ${itemClassName}`}
           target="_blank"
           rel="noreferrer"
           href={i.href}

@@ -15,6 +15,7 @@ import PullQuote from "@/components/shared/PullQuote";
 import Reveal from "@/components/shared/Reveal";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { LANDING_PAGES, getLandingPage, type LandingPage } from "@/lib/landing";
+import { FOOTER_LINKS } from "@/lib/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { SITE, copyright, telHref } from "@/lib/site";
 import { parseTestimonial } from "@/lib/testimonials";
@@ -200,7 +201,15 @@ export default async function LandingPageRoute({
         <span>
           {copyright()} · {SITE.city}
         </span>
-        <Link href="/">{SITE.domain}</Link>
+        {/* The form collects personal details, so the privacy policy is linked */}
+        <nav className="lp__foot-links" aria-label="Footer">
+          <Link href="/">{SITE.domain}</Link>
+          {FOOTER_LINKS.map((l) => (
+            <Link key={l.href} href={l.href}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </footer>
     </div>
   );

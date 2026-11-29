@@ -11,7 +11,8 @@ import ServiceIcon from "@/components/shared/ServiceIcon";
 import { CASE_STUDIES, caseStudyImage } from "@/lib/case-studies";
 import { formatDate, newestFirst } from "@/lib/dates";
 import { excerptOf, readingMinutes } from "@/lib/html";
-import { FOOTER_LINKS, SOCIAL_LINKS } from "@/lib/navigation";
+import SocialLinks from "@/components/layout/SocialLinks";
+import { FOOTER_LINKS } from "@/lib/navigation";
 import { PRICES, PRICE_COPY, dollars } from "@/lib/pricing";
 import { SERVICES } from "@/lib/services";
 import { SITE, copyright } from "@/lib/site";
@@ -315,9 +316,6 @@ export function LatestPosts({ posts }: { posts: WPPost[] }) {
   );
 }
 
-/** Footer links for the home page: everything but About (the manifesto covers it). */
-const OUTRO_LINKS = FOOTER_LINKS.filter((l) => l.href !== "/about");
-
 export function Outro() {
   return (
     <section className="dive-outro" id="contact" data-dive-outro>
@@ -346,17 +344,13 @@ export function Outro() {
           {copyright()} · {SITE.city}, New Zealand
         </span>
         <nav aria-label="Footer">
-          {OUTRO_LINKS.map((l) => (
+          {FOOTER_LINKS.map((l) => (
             <Link key={l.href} href={l.href}>
               {l.label}
             </Link>
           ))}
-          {SOCIAL_LINKS.map((l) => (
-            <a key={l.id} href={l.href} target="_blank" rel="noreferrer">
-              {l.label}
-            </a>
-          ))}
         </nav>
+        <SocialLinks className="flex gap-3" itemClassName="" />
       </footer>
     </section>
   );

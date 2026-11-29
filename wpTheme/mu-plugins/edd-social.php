@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: EDD Social Share
- * Description: When a blog post or project is published for the first time, sends it to the Every Day Digital website, which writes captions with AI and posts to Facebook, Instagram and LinkedIn. Adds a "Share on social" box to the editor.
+ * Description: When a blog post or project is published for the first time, sends it to the Every Day Digital website, which posts it to the Every Day Digital social pages (not again within 6 months). Adds a "Share on social" box to the editor.
  * Version:     1.1.0
  * Author:      Every Day Digital
  *

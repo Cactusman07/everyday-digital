@@ -22,6 +22,7 @@ The plugins live in `wpTheme/mu-plugins/`:
 - `edd-common.php`: shared helpers. Does nothing on its own, but the other two load it, so it **must** be uploaded with them. Without it WordPress stops with a fatal error.
 - `edd-revalidate.php`: pings the site when content changes.
 - `edd-social.php`: shares new posts and projects (see [SOCIAL-AUTOMATION.md](SOCIAL-AUTOMATION.md)).
+- `edd-review-request.php`: Tools → Ask for a review. Emails a client asking for a Google review and to follow us on Facebook and LinkedIn. Stands alone (no `edd-common.php` or wp-config settings), but needs WordPress to be able to send email, e.g. with the WP Mail SMTP plugin.
 
 To install:
 

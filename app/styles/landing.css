@@ -177,6 +177,11 @@
 .lp__foot a:hover {
   color: #fff;
 }
+.lp__foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
 
 .lp .form-submit,
 .final-cta .form-submit {

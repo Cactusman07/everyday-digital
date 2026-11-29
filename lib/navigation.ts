@@ -9,17 +9,22 @@ interface NavLink {
 }
 
 /**
- * Internal footer links, in order. Terms and Privacy live here rather than
- * in the main menu.
+ * Footer links: only the legal pages, which the main menu leaves out. Every
+ * other page is in the menu, which is always on screen.
  */
 export const FOOTER_LINKS: NavLink[] = [
+  { href: "/terms", label: "Terms & Conditions" },
+  { href: "/privacy", label: "Privacy Policy" },
+];
+
+/** The site's main pages, in order, for llms.txt. */
+export const PAGE_LINKS: NavLink[] = [
   { href: sectionOf("service").path, label: "Services" },
   { href: sectionOf("project").path, label: "Projects" },
   { href: sectionOf("post").path, label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-  { href: "/terms", label: "Terms & Conditions" },
-  { href: "/privacy", label: "Privacy Policy" },
+  ...FOOTER_LINKS,
 ];
 
 /** Paths of pages that WordPress has but the main menu leaves out. */

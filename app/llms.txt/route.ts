@@ -6,7 +6,7 @@ import { CASE_STUDIES } from "@/lib/case-studies";
 import { newestFirst } from "@/lib/dates";
 import { excerptOf } from "@/lib/html";
 import { faqLines, introLines, pricingLines, textResponse } from "@/lib/llms";
-import { FOOTER_LINKS } from "@/lib/navigation";
+import { PAGE_LINKS } from "@/lib/navigation";
 import { SERVICES } from "@/lib/services";
 import { SITE, absoluteUrl } from "@/lib/site";
 import { getPosts, getProjects, safe } from "@/lib/wordpress";
@@ -64,7 +64,7 @@ export async function GET() {
     "## Links",
     `- ${link("Home", "/")}`,
     `- ${link("Pricing", "/#pricing")}`,
-    ...FOOTER_LINKS.map((l) => `- ${link(l.label, l.href)}`),
+    ...PAGE_LINKS.map((l) => `- ${link(l.label, l.href)}`),
     "",
     "## Optional",
     `- ${link("Full text of the site", "/llms-full.txt")}`,
