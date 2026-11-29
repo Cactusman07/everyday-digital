@@ -101,6 +101,13 @@ const PAGES: Record<string, PageConfig> = {
         "Terms and conditions for Every Day Digital's website design, development, hosting, automation and consulting services, and for using this website.",
     },
   },
+  privacy: {
+    seo: {
+      title: "Privacy Policy",
+      description:
+        "How Every Day Digital collects, uses and protects personal information under New Zealand's Privacy Act 2020, and how to see, correct or delete yours.",
+    },
+  },
 };
 
 export function getPageConfig(slug: string): PageConfig {

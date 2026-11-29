@@ -8,7 +8,10 @@ interface NavLink {
   label: string;
 }
 
-/** Internal footer links, in order. Terms lives here rather than in the main menu. */
+/**
+ * Internal footer links, in order. Terms and Privacy live here rather than
+ * in the main menu.
+ */
 export const FOOTER_LINKS: NavLink[] = [
   { href: sectionOf("service").path, label: "Services" },
   { href: sectionOf("project").path, label: "Projects" },
@@ -16,10 +19,11 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/terms", label: "Terms & Conditions" },
+  { href: "/privacy", label: "Privacy Policy" },
 ];
 
 /** Paths of pages that WordPress has but the main menu leaves out. */
-export const MENU_EXCLUDED_PATHS = ["/terms"];
+export const MENU_EXCLUDED_PATHS = ["/terms", "/privacy"];
 
 /** Our social profiles, in the order their icons appear. */
 export const SOCIAL_LINKS = [
