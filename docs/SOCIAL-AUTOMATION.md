@@ -28,6 +28,11 @@ WordPress "Publish"  (first time only, or when a scheduled post goes live)
 - Untick **Share on social when published** in the editor to skip an item.
 - **Share again now** in the same box re-sends an item straight away.
 - Updates never re-post. Only blog posts and projects are shared.
+- **Six-month rule:** an item whose link was posted to the Facebook Page in the
+  last six months isn't posted again, even with **Share again now**, and the
+  box says when it can be. The Page's own posts are the record (read with
+  `pages_read_engagement`), so links shared by hand count too. If the Page
+  can't be read, nothing is posted. The rule lives in `lib/social/repost.ts`.
 - Each channel is optional: leave its variables out and it's skipped.
 - Instagram needs a **JPEG** featured image (its API rejects PNG/WebP). Projects
   with a PNG screenshot are posted to Facebook and LinkedIn only.

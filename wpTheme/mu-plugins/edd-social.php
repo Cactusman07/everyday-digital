@@ -91,7 +91,7 @@ final class EDD_Social_Share {
 			return;
 		}
 		if ( ! EDD_Common::configured( 'EDD_SOCIAL_URL', 'EDD_SOCIAL_SECRET' ) ) {
-			update_post_meta( $post_id, self::META_RESULT, wp_json_encode( array( 'ok' => false, 'error' => 'EDD_SOCIAL_URL / EDD_SOCIAL_SECRET not set in wp-config.php' ) ) );
+			update_post_meta( $post_id, self::META_RESULT, wp_slash( wp_json_encode( array( 'ok' => false, 'error' => 'EDD_SOCIAL_URL / EDD_SOCIAL_SECRET not set in wp-config.php' ) ) ) );
 			return;
 		}
 
@@ -111,7 +111,8 @@ final class EDD_Social_Share {
 		);
 
 		$response = EDD_Common::post_json( EDD_SOCIAL_URL, EDD_SOCIAL_SECRET, $payload, self::TIMEOUT );
-		update_post_meta( $post_id, self::META_RESULT, self::result_json( $response ) );
+		// wp_slash: update_post_meta() unslashes, which would turn the JSON's \n into n
+		update_post_meta( $post_id, self::META_RESULT, wp_slash( self::result_json( $response ) ) );
 	}
 
 	/**
@@ -145,7 +146,7 @@ final class EDD_Social_Share {
 		$result = json_decode( (string) get_post_meta( $post->ID, self::META_RESULT, true ), true );
 
 		echo '<p><label><input type="checkbox" name="edd_social_share" value="1" ' . checked( ! $skip, true, false ) . ' /> Share on social when published</label></p>';
-		echo '<p style="color:#646970">Facebook, Instagram and LinkedIn. Captions are written by AI from this content. Only the first publish is shared.</p>';
+		echo '<p style="color:#646970">Posts the title, summary and link to the channels that are set up. Only the first publish is shared, and anything already posted in the last 6 months is never posted again, even with "Share again now".</p>';
 
 		if ( $sent ) {
 			echo '<p><strong>Sent:</strong> ' . esc_html( get_date_from_gmt( $sent, 'j M Y, g:ia' ) ) . '</p>';

@@ -41,6 +41,46 @@ async function graphPost(
       };
 }
 
+/** A channel that's set up, in test mode: what the WordPress box shows. */
+const ready = (detail = ""): ChannelResult => ({
+  ok: false,
+  skipped: `ready${detail}, not posted (test mode)`,
+});
+
+/**
+ * Test mode: checks the Facebook Page token without posting, by asking for
+ * the Page's name. A wrong Page ID or an expired or revoked token shows up
+ * here, before SOCIAL_LIVE is switched on.
+ */
+export async function checkFacebook(): Promise<ChannelResult> {
+  const page = env("FB_PAGE_ID");
+  const token = env("FB_PAGE_TOKEN");
+  if (!page || !token) return NOT_SET_UP;
+  const res = await fetch(
+    `${graphUrl()}/${page}?fields=name&access_token=${encodeURIComponent(token)}`,
+    { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+  );
+  const j = (await res.json()) as {
+    name?: string;
+    error?: { message: string };
+  };
+  return res.ok && j.name
+    ? ready(` (${j.name})`)
+    : {
+        ok: false,
+        error: `token check failed: ${j.error?.message ?? `HTTP ${res.status}`}`,
+      };
+}
+
+/** Test mode: whether Instagram and LinkedIn are set up (not checked live). */
+export function checkSetUp(): Record<"instagram" | "linkedin", ChannelResult> {
+  return {
+    instagram: env("IG_USER_ID") && env("FB_PAGE_TOKEN") ? ready() : NOT_SET_UP,
+    linkedin:
+      env("LINKEDIN_ORG_ID") && env("LINKEDIN_TOKEN") ? ready() : NOT_SET_UP,
+  };
+}
+
 /** Posts a link post to the Facebook Page. */
 export async function postFacebook(
   p: SharePayload,

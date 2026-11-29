@@ -4,21 +4,27 @@
 // 1. Checks the shared secret (SOCIAL_WEBHOOK_SECRET).
 // 2. Validates the payload: `type` must be "post" or "project".
 // 3. Writes three captions from the item's own text (lib/social/captions.ts).
-// 4. Posts to Facebook, Instagram and LinkedIn (lib/social/channels.ts).
-// 5. Returns what happened; WordPress stores it on the item.
+// 4. Checks the repost rule: an item already posted to the Facebook Page in
+//    the last six months isn't posted again (lib/social/repost.ts).
+// 5. Posts to Facebook, Instagram and LinkedIn (lib/social/channels.ts).
+// 6. Returns what happened; WordPress stores it on the item.
 //
-// Test mode is on until SOCIAL_LIVE=1: captions are written and returned, but
-// nothing is posted. See docs/SOCIAL-AUTOMATION.md.
+// Test mode is on until SOCIAL_LIVE=1: captions are written and returned, and
+// each channel reports whether it's ready (Facebook's token is checked with a
+// read-only request), but nothing is posted. See docs/SOCIAL-AUTOMATION.md.
 
 import { NextResponse, type NextRequest } from "next/server";
 import { hasBearerSecret } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { writeCaptions } from "@/lib/social/captions";
 import {
+  checkFacebook,
+  checkSetUp,
   postFacebook,
   postInstagram,
   postLinkedIn,
 } from "@/lib/social/channels";
+import { repostBlock } from "@/lib/social/repost";
 import {
   parseSharePayload,
   type ChannelResult,
@@ -64,8 +70,24 @@ export async function POST(req: NextRequest) {
   const { captions, ai } = await writeCaptions(payload);
   const dryRun = env("SOCIAL_LIVE") !== "1";
 
+  // Posted in the last six months (or the check failed): post nothing
+  const blocked = await repostBlock(payload.url);
+
   const results: Record<string, ChannelResult> = {};
-  if (!dryRun) {
+  if (blocked) {
+    Object.assign(results, {
+      facebook: blocked,
+      instagram: blocked,
+      linkedin: blocked,
+    });
+  } else if (dryRun) {
+    // Nothing is posted; report which channels are ready, checking the
+    // Facebook token with a read-only request
+    Object.assign(results, {
+      facebook: await attempt(checkFacebook),
+      ...checkSetUp(),
+    });
+  } else {
     const [facebook, instagram, linkedin] = await Promise.all([
       attempt(() => postFacebook(payload, captions.facebook)),
       attempt(() => postInstagram(payload, captions.instagram)),
