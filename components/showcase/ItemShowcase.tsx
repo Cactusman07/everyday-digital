@@ -3,8 +3,8 @@
 // Layout: breadcrumb, large script title with a short intro and meta line
 // (date, reading time, tags), the featured image (or, for services, the
 // price note), then the article beside a sticky "On this page" contents list.
-// Below: author (blog), share links, previous/next, other services (service
-// pages), a call to action, testimonials and the footer. A reading progress
+// Below: example projects (service pages), author (blog), share links,
+// previous/next, other services (service pages), a call to action, testimonials and the footer. A reading progress
 // bar runs along the top of the window.
 
 import Image from "next/image";
@@ -42,12 +42,19 @@ import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import ShareLinks from "@/components/shared/ShareLinks";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
 import BookingLink from "@/components/shared/BookingLink";
+import ServiceExamples from "./ServiceExamples";
 
 /** The item being shown, tagged by type so each branch gets the right fields. */
 type ShowcaseItem =
   | { type: "post"; item: WPPost; siblings: WPPost[] }
   | { type: "project"; item: WPProject; siblings: WPProject[] }
-  | { type: "service"; item: WPService; siblings: WPService[] };
+  | {
+      type: "service";
+      item: WPService;
+      siblings: WPService[];
+      /** Every project, for the "Projects like this" examples. */
+      projects?: WPProject[];
+    };
 
 /**
  * WordPress auto-excerpts end with an ellipsis; only hand-written ones are
@@ -239,6 +246,12 @@ export default function ItemShowcase({
 
         <ArticleBody html={item.content} as="article" alwaysShowProgress />
         {type === "service" && <ServiceSkills slug={item.slug} />}
+        {showcase.type === "service" && (
+          <ServiceExamples
+            serviceSlug={item.slug}
+            projects={showcase.projects ?? []}
+          />
+        )}
 
         <div className="show__after">
           {post && (

@@ -331,6 +331,14 @@
   padding: 7px 14px;
 }
 
+/* Example projects on a service page (ServiceExamples.tsx) */
+.show__examples {
+  margin-top: clamp(40px, 7vh, 80px);
+}
+.show__examples .work-grid {
+  margin-top: 0;
+}
+
 .show__others {
   margin-top: clamp(40px, 7vh, 80px);
 }

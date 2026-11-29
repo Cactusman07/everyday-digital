@@ -152,6 +152,34 @@ export function serviceSkills(slug: string): readonly string[] {
   return SERVICE_SKILLS[slug as ServiceSlug] ?? [];
 }
 
+/** A project shown as an example on a service's page. */
+export interface ServiceExample {
+  /** WordPress project slug. */
+  slug: string;
+  /** Small label above the title; case studies use their sector instead. */
+  label?: string;
+}
+
+/**
+ * Projects a service's page links to as examples, in order. A project only
+ * shows once it's published in WordPress, so a draft can be listed here
+ * ahead of time.
+ */
+const SERVICE_EXAMPLES: Partial<
+  Record<ServiceSlug, readonly ServiceExample[]>
+> = {
+  "custom-application-development": [
+    { slug: "plow-foods-operations-portal" },
+    { slug: "pro-golf-management", label: "Game development · Our own" },
+    { slug: "we-were-earth", label: "Game development · Our own" },
+  ],
+};
+
+/** The example projects a service's page links to, if any. */
+export function serviceExamples(slug: string): readonly ServiceExample[] {
+  return SERVICE_EXAMPLES[slug as ServiceSlug] ?? [];
+}
+
 /**
  * Which published price a service's page shows. Drives both the price note
  * on the page and the Offer in its structured data.
