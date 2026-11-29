@@ -1,9 +1,10 @@
-// Captions for the three channels. Claude writes them from the item's own
-// text when ANTHROPIC_API_KEY is set; otherwise (or if the call fails or is
-// declined) simple template captions are used, so posting never depends on
-// the AI call.
+// Captions for the three channels. By default they're simple templates: the
+// headline, the item's summary and the link. Setting ANTHROPIC_API_KEY has
+// Claude write them from the item's own text instead; if that call fails or
+// is declined, the templates are used, so posting never depends on it.
 
 import Anthropic from "@anthropic-ai/sdk";
+import { excerptText, stripHtml } from "../html";
 import { FOUNDER, SITE } from "../site";
 import { env } from "../env";
 import {
@@ -27,14 +28,40 @@ const CAPTIONS_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-/** Template captions, used without an API key or when Claude's reply is unusable. */
+/** Longest summary in a template caption, in characters. */
+const LEAD_LENGTH = 280;
+
+/**
+ * The summary line of a template caption: the excerpt without WordPress's
+ * trailing "[…]", or failing that the start of the text. Long summaries end
+ * at a full stop where there's one past halfway, otherwise at a word.
+ */
+export function captionLead(p: SharePayload, max = LEAD_LENGTH): string {
+  const excerpt = stripHtml(p.excerpt).replace(/\s*\[(…|\.\.\.)\]$/, "");
+  const text = excerpt || stripHtml(p.text);
+  if (text === p.title) return "";
+  if (text.length <= max) return text;
+  const sentence = /^[\s\S]*[.!?](?=\s|$)/.exec(text.slice(0, max))?.[0];
+  return sentence && sentence.length > max / 2
+    ? sentence
+    : excerptText(text, max);
+}
+
+/**
+ * Template captions: the headline, the summary and the link. These are the
+ * captions while ANTHROPIC_API_KEY isn't set, and the fallback when Claude's
+ * reply is unusable.
+ */
 export function fallbackCaptions(p: SharePayload): Captions {
-  const lead = p.excerpt || p.title;
   const { headline } = SHARE_WORDING[p.type];
+  const lead = captionLead(p);
+  const opening = [`${headline}: ${p.title}`, lead]
+    .filter(Boolean)
+    .join("\n\n");
   return {
-    linkedin: `${headline}: ${p.title}\n\n${lead}\n\nRead it here: ${p.url}`,
-    facebook: `${headline}: ${p.title}\n\n${lead}\n\n${p.url}`,
-    instagram: `${headline}: ${p.title}\n\n${lead}\n\nLink in bio.\n\n#webdesign #nzbusiness #everydaydigital`,
+    linkedin: `${opening}\n\nRead it here: ${p.url}`,
+    facebook: `${opening}\n\n${p.url}`,
+    instagram: `${opening}\n\nLink in bio.\n\n#webdesign #nzbusiness #everydaydigital`,
   };
 }
 

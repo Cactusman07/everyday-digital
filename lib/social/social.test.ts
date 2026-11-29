@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fallbackCaptions, parseCaptions } from "./captions";
+import { captionLead, fallbackCaptions, parseCaptions } from "./captions";
 import { toLinkedInCommentary } from "./channels";
 import { parseSharePayload } from "./types";
 
@@ -38,7 +38,29 @@ describe("captions", () => {
     const post = parseSharePayload(valid);
     const project = parseSharePayload({ ...valid, type: "project" });
     expect(fallbackCaptions(post).facebook).toMatch(/^New on the blog/);
-    expect(fallbackCaptions(project).facebook).toMatch(/^Project delivered/);
+    expect(fallbackCaptions(project).facebook).toMatch(/^New project/);
+  });
+
+  it("drops WordPress's […] and keeps long summaries to whole sentences", () => {
+    const auto = parseSharePayload({
+      ...valid,
+      excerpt: "A short summary of the post […]",
+    });
+    expect(captionLead(auto)).toBe("A short summary of the post");
+
+    const sentence =
+      "This sentence is about seventy characters long, give or take a few. ";
+    const long = parseSharePayload({ ...valid, excerpt: sentence.repeat(6) });
+    const lead = captionLead(long);
+    expect(lead.length).toBeLessThanOrEqual(280);
+    expect(lead).toMatch(/few\.$/);
+  });
+
+  it("leaves the summary out when there isn't one", () => {
+    const bare = parseSharePayload({ ...valid, excerpt: "", text: "" });
+    expect(fallbackCaptions(bare).facebook).toBe(
+      `New on the blog: ${bare.title}\n\n${bare.url}`,
+    );
   });
 
   it("requires all three captions", () => {

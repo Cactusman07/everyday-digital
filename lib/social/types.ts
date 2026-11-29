@@ -66,7 +66,7 @@ export const SHARE_WORDING: Record<
 > = {
   post: { headline: "New on the blog", subject: "a new blog article" },
   project: {
-    headline: "Project delivered",
+    headline: "New project",
     subject: "a project we've just delivered for a client",
   },
 };

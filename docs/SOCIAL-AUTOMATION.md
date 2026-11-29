@@ -2,14 +2,16 @@
 
 When a blog post or project is published for the first time in WordPress, it's
 shared to the Every Day Digital Facebook Page, Instagram and LinkedIn company
-page, with captions written by Claude from the item's own text.
+page. Captions are simple templates (headline, summary, link) unless
+`ANTHROPIC_API_KEY` is set, in which case Claude writes them from the item's
+own text.
 
 ```
 WordPress "Publish"  (first time only, or when a scheduled post goes live)
   → EDD Social Share mu-plugin waits ~60 seconds (WP-Cron), then
   → POST https://everydaydigital.co.nz/api/social
       { type: "post" | "project", title, excerpt, text, url, image, tags }
-  → Claude writes three captions (LinkedIn / Facebook / Instagram)
+  → three captions (LinkedIn / Facebook / Instagram): templates, or Claude's
   → posts to each channel that's set up
   → result + captions saved on the WordPress item ("Share on social" box)
 ```
@@ -17,10 +19,12 @@ WordPress "Publish"  (first time only, or when a scheduled post goes live)
 - **Test mode is on until you set `SOCIAL_LIVE=1`.** Captions are written and shown
   in the WordPress box, nothing is posted. Publish a test post, read the captions,
   then switch it on.
-- `ANTHROPIC_API_KEY` is optional. Without it, or if Claude's call fails or
-  declines, simple template captions (title, excerpt and link) are
-  used, so posting never depends on the AI. `SOCIAL_MODEL` picks the model
-  (default `claude-sonnet-5-5`).
+- `ANTHROPIC_API_KEY` is optional, and currently not set. Without it, or if
+  Claude's call fails or declines, template captions are used: "New on the
+  blog" or "New project", the title, the summary (WordPress's "[…]" removed,
+  cut to whole sentences within 280 characters) and the link. With it,
+  `SOCIAL_MODEL` picks the model (default `claude-sonnet-5-5`, about 1–2 US
+  cents a post).
 - Untick **Share on social when published** in the editor to skip an item.
 - **Share again now** in the same box re-sends an item straight away.
 - Updates never re-post. Only blog posts and projects are shared.
