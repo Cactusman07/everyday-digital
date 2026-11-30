@@ -2,8 +2,8 @@
 
 // Scroll effects for the Dive home page. One requestAnimationFrame loop reads
 // the scroll position and updates: the pinned hero and iris, the manifesto
-// words, the stacked service cards, the platform marquee, the price counter,
-// the sideways work track, the progress bar and the rope climber. Markup lives
+// words, the stacked service cards, the tools marquee, the price and projects
+// counters, the sideways work track, the progress bar and the rope climber. Markup lives
 // in HomeSections.tsx (server-rendered); this only animates it. With reduced motion
 // on, movement is skipped and content stays readable.
 
@@ -43,7 +43,7 @@ export default function HomeScrollEffects() {
     const cards = qa("[data-dive-card]");
     const mqRows = qa("[data-dive-mq]");
     const price = q("[data-dive-price]");
-    const num = q("[data-dive-num]");
+    const counters = qa("[data-dive-count]");
     const hz = q("[data-dive-hz]");
     const track = q("[data-dive-track]");
     const bar = q("[data-dive-bar]");
@@ -58,7 +58,6 @@ export default function HomeScrollEffects() {
     const handR = q<SVGCircleElement>('[data-hand="r"]');
     const legL = q<SVGPolylineElement>('[data-leg="l"]');
     const legR = q<SVGPolylineElement>('[data-leg="r"]');
-    const target = Number(num?.dataset.diveNum ?? 0);
 
     // Widths only change on resize, so measure them here rather than every frame
     let trackOverflow = 0; // how far the work track extends past the window
@@ -164,10 +163,18 @@ export default function HomeScrollEffects() {
           r.style.transform = `translateX(${-x}px)`;
         });
 
-      // 5. Price: counts up as it comes into view
-      if (price && num) {
+      // 5. Price and projects: count up as they come into view. The suffix
+      // ("+") only appears on the final number.
+      if (price) {
         const v = reduce ? 1 : clamp((vis(price) - 0.18) / 0.3);
-        num.textContent = `$${Math.round((v * target) / 10) * 10}`;
+        counters.forEach((c) => {
+          const { diveCount, prefix = "", suffix = "", step } = c.dataset;
+          const to = Number(diveCount);
+          const by = Number(step) || 1;
+          const n = Math.round((v * to) / by) * by;
+          const text = `${prefix}${n}${n >= to ? suffix : ""}`;
+          if (c.textContent !== text) c.textContent = text;
+        });
       }
 
       // 6. Work: vertical scroll moves the track sideways

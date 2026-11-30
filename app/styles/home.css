@@ -1,7 +1,7 @@
 /* Home page (app/(home)/page.tsx, components/home/HomeSections.tsx and
    Silhouettes.tsx). The hero is pinned behind the page (see layout/header.css);
    scrolling grows the title, opens a light "iris", then runs through the
-   manifesto, stacked service cards, platform marquee, price, sideways work
+   manifesto, stacked service cards, tools marquee, price, sideways work
    track, latest posts and FAQ, ending on a black closing section with a
    waving figure. A small climber lowers himself down a rope at the right edge.
    Scroll behaviour: components/home/HomeScrollEffects.tsx ([data-dive-*]). */
@@ -292,12 +292,16 @@
   color: #fff;
 }
 
-/* Platform marquee */
+/* Tools marquee: logo tiles, then names, sliding opposite ways */
 .dive-mq {
   padding: 8vh 0;
   overflow: hidden;
   border-top: 1px solid var(--edd-line);
   border-bottom: 1px solid var(--edd-line);
+}
+.dive-mq__h {
+  margin: 0 0 4vh;
+  padding: 0 var(--edd-gutter);
 }
 .dive-mq__row {
   display: flex;
@@ -327,20 +331,79 @@
   -webkit-text-stroke: 0;
   color: var(--edd-pink);
 }
+/* Logos are shown as their owners supply them, so they sit on white */
+.dive-mq__row--logos {
+  margin-bottom: 4vh;
+}
+.dive-mq__row .dive-mq__tile {
+  display: grid;
+  place-items: center;
+  width: clamp(170px, 19vw, 290px);
+  aspect-ratio: 2.3;
+  margin-right: clamp(14px, 2vw, 32px);
+  border-radius: 18px;
+  background: #fff;
+}
+.dive-mq__tile img {
+  width: auto;
+  height: 58%;
+}
+.dive-mq__tile.is-wordmark img {
+  width: 66%;
+  height: auto;
+}
+.dive-mq__tile.is-badge img {
+  height: 84%;
+}
+.dive-mq__note {
+  margin: 3vh 0 0;
+  padding: 0 var(--edd-gutter);
+  font-size: 13px;
+  color: var(--edd-mute);
+}
 
-/* Price */
+/* Price and projects completed, side by side from tablet width up */
 .dive-price {
   padding: 16vh var(--edd-gutter);
   text-align: center;
+}
+.dive-price__stats {
+  display: grid;
+  justify-content: center;
+  gap: 9vh 7vw;
+}
+.dive-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .dive-price__big {
   font-family: var(--font-display);
   font-size: clamp(110px, 26vw, 430px);
   line-height: 0.86;
+}
+/* The live number sits on an invisible copy of its final value */
+.dive-count {
+  display: grid;
+}
+.dive-count > span {
+  grid-area: 1 / 1;
   background: linear-gradient(115deg, #fff 30%, var(--edd-pink));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+.dive-count__ghost {
+  visibility: hidden;
+}
+@media (min-width: 760px) {
+  .dive-price__stats {
+    grid-template-columns: auto auto;
+    align-items: end;
+  }
+  .dive-price__big {
+    font-size: clamp(96px, 15vw, 260px);
+  }
 }
 .dive-price__gst {
   font-family: var(--font-display);

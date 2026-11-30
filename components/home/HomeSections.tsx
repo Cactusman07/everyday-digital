@@ -16,6 +16,7 @@ import { FOOTER_LINKS } from "@/lib/navigation";
 import { PRICES, PRICE_COPY, dollars } from "@/lib/pricing";
 import { SERVICES } from "@/lib/services";
 import { SITE, copyright } from "@/lib/site";
+import { PROJECTS_COMPLETED, TOOL_LOGOS, TOOL_NAMES } from "@/lib/tools";
 import type { WPPost } from "@/lib/wordpress";
 import { Climber, Waver } from "./Silhouettes";
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
@@ -139,60 +140,115 @@ export function ServiceStack() {
   );
 }
 
-const PLATFORMS = [
-  "WordPress",
-  "Shopify",
-  "WooCommerce",
-  "Next.js",
-  "Azure",
-  "Cloudways",
-  "Xero",
-  "MYOB",
-  "Lightspeed",
-  "Claude",
-];
-
+/**
+ * "What we build with": a row of logo tiles and a row of names, sliding in
+ * opposite directions as the page scrolls (HomeScrollEffects). Each row holds
+ * its set twice so the loop is seamless. lib/tools.ts says which brands
+ * get a logo and why.
+ */
 export function PlatformMarquee() {
-  const row = (k: string) =>
-    [...PLATFORMS, ...PLATFORMS].map((p, i) => (
+  const logos = (k: string) =>
+    [...TOOL_LOGOS, ...TOOL_LOGOS, ...TOOL_LOGOS, ...TOOL_LOGOS].map((l, i) => (
+      <span key={`${k}${i}`} className={`dive-mq__tile is-${l.shape}`}>
+        <Image
+          src={l.src}
+          alt={`${l.name} logo`}
+          width={l.width}
+          height={l.height}
+          sizes="240px"
+          unoptimized={l.src.endsWith(".svg")}
+        />
+      </span>
+    ));
+  const names = (k: string) =>
+    [...TOOL_NAMES, ...TOOL_NAMES].map((p, i) => (
       <span key={`${k}${i}`}>
         {p}
         <i>✳</i>
       </span>
     ));
   return (
-    <section className="dive-mq" aria-label="Platforms we work with">
-      <p className="sr-only">Platforms we work with: {PLATFORMS.join(", ")}.</p>
-      <div className="dive-mq__row" data-dive-mq="1" aria-hidden="true">
-        {row("a")}
+    <section className="dive-mq" aria-labelledby="tools-h">
+      <h2 id="tools-h" className="eyebrow dive-mq__h">
+        What we build with
+      </h2>
+      <p className="sr-only">
+        {[...TOOL_LOGOS.map((l) => l.name), ...TOOL_NAMES].join(", ")}.
+      </p>
+      <div
+        className="dive-mq__row dive-mq__row--logos"
+        data-dive-mq="1"
+        aria-hidden="true"
+      >
+        {logos("a")}
       </div>
       <div
         className="dive-mq__row dive-mq__row--o"
         data-dive-mq="-1"
         aria-hidden="true"
       >
-        {row("b")}
+        {names("b")}
       </div>
+      <p className="dive-mq__note">Names and logos belong to their owners.</p>
     </section>
+  );
+}
+
+/**
+ * A big number that counts up as the price section scrolls into view
+ * (HomeScrollEffects). The final value is rendered on the server and kept in
+ * an invisible copy underneath, so the column doesn't change width while it
+ * counts.
+ */
+function CountUp({
+  to,
+  prefix = "",
+  suffix = "",
+  step = 1,
+}: {
+  to: number;
+  prefix?: string;
+  suffix?: string;
+  step?: number;
+}) {
+  const final = `${prefix}${to}${suffix}`;
+  return (
+    <div className="dive-price__big dive-count" aria-hidden="true">
+      <span className="dive-count__ghost">{final}</span>
+      <span
+        data-dive-count={to}
+        data-prefix={prefix}
+        data-suffix={suffix}
+        data-step={step}
+      >
+        {final}
+      </span>
+    </div>
   );
 }
 
 export function PriceCount() {
   return (
     <section className="dive-price" data-dive-price id="pricing">
-      <p className="eyebrow">A simple WordPress website starts at</p>
-      {/* The number counts up on scroll, so screen readers get the real price
-          from the hidden text instead */}
-      <p className="sr-only">{dollars(PRICES.website)} plus GST</p>
-      <div
-        className="dive-price__big"
-        data-dive-num={PRICES.website}
-        aria-hidden="true"
-      >
-        {dollars(PRICES.website)}
-      </div>
-      <div className="dive-price__gst" aria-hidden="true">
-        + GST
+      <div className="dive-price__stats">
+        <div className="dive-stat">
+          <p className="eyebrow">A simple WordPress website starts at</p>
+          {/* The numbers count up on scroll, so screen readers get the real
+              values from the hidden text instead */}
+          <p className="sr-only">{dollars(PRICES.website)} plus GST</p>
+          <CountUp to={PRICES.website} prefix="$" step={10} />
+          <div className="dive-price__gst" aria-hidden="true">
+            + GST
+          </div>
+        </div>
+        <div className="dive-stat">
+          <p className="eyebrow">Projects completed</p>
+          <p className="sr-only">{PROJECTS_COMPLETED}+, and counting</p>
+          <CountUp to={PROJECTS_COMPLETED} suffix="+" />
+          <div className="dive-price__gst" aria-hidden="true">
+            And counting
+          </div>
+        </div>
       </div>
       <p className="dive-price__p">
         {PRICE_COPY.website} {PRICE_COPY.quoted}
