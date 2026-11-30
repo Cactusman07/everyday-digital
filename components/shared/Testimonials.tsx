@@ -13,7 +13,8 @@ import { displayUrl } from "@/lib/site";
 import { parseTestimonial, type Testimonial } from "@/lib/testimonials";
 import type { WPTestimonial } from "@/lib/wordpress";
 
-function TestimonialCard({
+/** One quote card. Landing pages use it on its own. */
+export function TestimonialCard({
   t,
   accent,
   home,

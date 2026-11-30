@@ -194,3 +194,13 @@
 .final-cta .form-submit:hover:not(:disabled) {
   background: var(--edd-accent-hover);
 }
+
+/* The testimonial card: 70% wide, full width on phones */
+.lp__quote {
+  max-width: 70%;
+}
+@media (width < 768px) {
+  .lp__quote {
+    max-width: none;
+  }
+}

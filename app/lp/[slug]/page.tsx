@@ -11,8 +11,9 @@ import { LandingOfferJsonLd } from "@/components/seo/JsonLd";
 import CaseStudyCards from "@/components/shared/CaseStudyCards";
 import ContactForm from "@/components/shared/ContactForm";
 import FaqList from "@/components/shared/FaqList";
-import PullQuote from "@/components/shared/PullQuote";
 import Reveal from "@/components/shared/Reveal";
+import { TestimonialCard } from "@/components/shared/Testimonials";
+import { accentAt } from "@/lib/brand";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { LANDING_PAGES, getLandingPage, type LandingPage } from "@/lib/landing";
 import { FOOTER_LINKS } from "@/lib/navigation";
@@ -165,8 +166,12 @@ export default async function LandingPageRoute({
 
       {quote && (
         <section className="home-section home-section--tight home-wrap">
+          <h2 className="eyebrow">In their own words</h2>
           <Reveal>
-            <PullQuote testimonial={quote} />
+            {/* The same card as the testimonials on the other pages */}
+            <div className="lp__quote">
+              <TestimonialCard t={quote} accent={accentAt(0)} home={false} />
+            </div>
           </Reveal>
         </section>
       )}

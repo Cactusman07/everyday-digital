@@ -1,6 +1,6 @@
-// A testimonial as a pull quote. By default only its opening line, large, for
-// landing pages; `full` shows the whole quote in readable type, for case
-// studies. (The full quote is also in the testimonial cards.)
+// A testimonial as a pull quote. By default only its opening line, large;
+// `full` shows the whole quote in readable type, for case studies. (Landing
+// pages use the testimonial card instead, like the rest of the site.)
 
 import type { Testimonial } from "@/lib/testimonials";
 
