@@ -186,9 +186,7 @@ export default async function LandingPageRoute({
           <div>
             <p className="eyebrow">Enquire</p>
             <h2 className="display lp__form-title">{lp.cta}.</h2>
-            <p className="lede">
-              A reply the same day. No obligation, no mailing list.
-            </p>
+            <p className="lede">No obligation, no mailing list.</p>
             <p className="final-cta__mail">
               {SITE.email} · {SITE.phone}
             </p>

@@ -57,8 +57,8 @@ export default function ContactForm({
           Message received!
         </h2>
         <p>
-          Thanks for getting in touch — we&apos;ll get back to you within one
-          business day.
+          Thanks for getting in touch — we&apos;ll get back to you as soon as we
+          can.
         </p>
         <p>
           In the meantime, feel free to call or text {FIRST_NAME} on{" "}
