@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { LandingOfferJsonLd } from "@/components/seo/JsonLd";
 import CaseStudyCards from "@/components/shared/CaseStudyCards";
 import ContactForm from "@/components/shared/ContactForm";
+import CountUp from "@/components/shared/CountUp";
 import FaqList from "@/components/shared/FaqList";
 import Reveal from "@/components/shared/Reveal";
 import { TestimonialCard } from "@/components/shared/Testimonials";
@@ -20,6 +21,7 @@ import { FOOTER_LINKS } from "@/lib/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { SITE, copyright, telHref } from "@/lib/site";
 import { parseTestimonial } from "@/lib/testimonials";
+import { PROJECTS_COMPLETED } from "@/lib/tools";
 import { getTestimonials, safe } from "@/lib/wordpress";
 import logo from "@/public/images/EveryDayDigital_Logo_reversed.png";
 
@@ -175,6 +177,18 @@ export default async function LandingPageRoute({
           </Reveal>
         </section>
       )}
+
+      {/* Full width: counts up to 99+ when it scrolls into view */}
+      <section className="lp-count" aria-labelledby="count-h">
+        <h2 id="count-h" className="eyebrow">
+          Projects completed
+        </h2>
+        <p className="sr-only">{PROJECTS_COMPLETED}+, and counting</p>
+        <CountUp to={PROJECTS_COMPLETED} suffix="+" className="lp-count__num" />
+        <p className="lp-count__sub" aria-hidden="true">
+          And counting
+        </p>
+      </section>
 
       <section className="home-section home-section--tight home-wrap home-wrap--narrow">
         <h2 className="eyebrow">Questions</h2>

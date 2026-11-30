@@ -1,0 +1,17 @@
+/* Big counting numbers (components/shared/CountUp.tsx): the live number
+   sits on an invisible copy of its final value, in the white-to-pink
+   gradient. Size and font come from the page's own class. */
+
+.count-up {
+  display: grid;
+}
+.count-up > span {
+  grid-area: 1 / 1;
+  background: linear-gradient(115deg, #fff 30%, var(--edd-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.count-up__ghost {
+  visibility: hidden;
+}

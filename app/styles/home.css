@@ -382,20 +382,6 @@
   font-size: clamp(110px, 26vw, 430px);
   line-height: 0.86;
 }
-/* The live number sits on an invisible copy of its final value */
-.dive-count {
-  display: grid;
-}
-.dive-count > span {
-  grid-area: 1 / 1;
-  background: linear-gradient(115deg, #fff 30%, var(--edd-pink));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.dive-count__ghost {
-  visibility: hidden;
-}
 @media (min-width: 760px) {
   .dive-price__stats {
     grid-template-columns: auto auto;

@@ -22,6 +22,7 @@ import { Climber, Waver } from "./Silhouettes";
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
 import BookingLink from "@/components/shared/BookingLink";
+import CountUp from "@/components/shared/CountUp";
 
 const MANIFESTO =
   "We design, build and host websites and online stores, then automate the busywork behind them. WordPress and Shopify specialists. Fixed prices, agreed before we start.";
@@ -194,39 +195,6 @@ export function PlatformMarquee() {
   );
 }
 
-/**
- * A big number that counts up as the price section scrolls into view
- * (HomeScrollEffects). The final value is rendered on the server and kept in
- * an invisible copy underneath, so the column doesn't change width while it
- * counts.
- */
-function CountUp({
-  to,
-  prefix = "",
-  suffix = "",
-  step = 1,
-}: {
-  to: number;
-  prefix?: string;
-  suffix?: string;
-  step?: number;
-}) {
-  const final = `${prefix}${to}${suffix}`;
-  return (
-    <div className="dive-price__big dive-count" aria-hidden="true">
-      <span className="dive-count__ghost">{final}</span>
-      <span
-        data-dive-count={to}
-        data-prefix={prefix}
-        data-suffix={suffix}
-        data-step={step}
-      >
-        {final}
-      </span>
-    </div>
-  );
-}
-
 export function PriceCount() {
   return (
     <section className="dive-price" data-dive-price id="pricing">
@@ -236,7 +204,13 @@ export function PriceCount() {
           {/* The numbers count up on scroll, so screen readers get the real
               values from the hidden text instead */}
           <p className="sr-only">{dollars(PRICES.website)} plus GST</p>
-          <CountUp to={PRICES.website} prefix="$" step={10} />
+          <CountUp
+            to={PRICES.website}
+            prefix="$"
+            step={10}
+            trigger="scroll"
+            className="dive-price__big"
+          />
           <div className="dive-price__gst" aria-hidden="true">
             + GST
           </div>
@@ -244,7 +218,12 @@ export function PriceCount() {
         <div className="dive-stat">
           <p className="eyebrow">Projects completed</p>
           <p className="sr-only">{PROJECTS_COMPLETED}+, and counting</p>
-          <CountUp to={PROJECTS_COMPLETED} suffix="+" />
+          <CountUp
+            to={PROJECTS_COMPLETED}
+            suffix="+"
+            trigger="scroll"
+            className="dive-price__big"
+          />
           <div className="dive-price__gst" aria-hidden="true">
             And counting
           </div>

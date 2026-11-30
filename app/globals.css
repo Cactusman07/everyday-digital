@@ -31,6 +31,7 @@
 @import "./styles/components/reveal.css";
 @import "./styles/components/work-cards.css";
 @import "./styles/components/pull-quote.css";
+@import "./styles/components/count-up.css";
 @import "./styles/components/faq.css";
 
 /* Pages, interleaved with the components whose rules must come after a
