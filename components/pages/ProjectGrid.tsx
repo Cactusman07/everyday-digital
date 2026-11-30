@@ -80,7 +80,7 @@ export default function ProjectGrid({ projects }: { projects: WPProject[] }) {
                       alt={alt}
                       fill
                       // The first card is the largest image above the fold (LCP)
-                      priority={i === 0}
+                      preload={i === 0}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     />
                   )}

@@ -11,6 +11,7 @@ import { itemPath } from "@/lib/wordpress/content-types";
 import {
   BlogJsonLd,
   BreadcrumbJsonLd,
+  ORG_ID,
   WebPageJsonLd,
   offerCatalog,
 } from "./JsonLd";
@@ -28,10 +29,9 @@ export default function PageJsonLd({
   config: PageConfig;
   listing?: PageListingData;
 }) {
-  const name = title;
   const description =
     config.seo?.description ?? (metaDescription({ content }) || undefined);
-  const page = { path, name, description };
+  const page = { path, name: title, description };
 
   let schema;
   if (listing?.kind === "posts") {
@@ -71,7 +71,14 @@ export default function PageJsonLd({
       />
     );
   } else {
-    schema = <WebPageJsonLd type={config.schemaType ?? "WebPage"} {...page} />;
+    // The About and Contact pages are about the business itself
+    schema = (
+      <WebPageJsonLd
+        type={config.schemaType}
+        {...page}
+        mainEntity={config.schemaType && { "@id": ORG_ID }}
+      />
+    );
   }
 
   return (
@@ -79,7 +86,7 @@ export default function PageJsonLd({
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "/" },
-          { name, url: path },
+          { name: title, url: path },
         ]}
       />
       {schema}

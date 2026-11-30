@@ -50,7 +50,7 @@ export interface WPEntry {
 }
 
 /** An entry with a publish date (posts and projects; services have none). */
-export interface WPDatedEntry extends WPEntry {
+interface WPDatedEntry extends WPEntry {
   date: string;
   dateGmt?: string;
 }

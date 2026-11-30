@@ -2,8 +2,38 @@
 // so cards link to /services/<slug> and pick the right icon. `word` is the
 // hero word each service is paired with ("Every Day Design") and `colour` is
 // that word's accent colour, used for its icon, cards and share image.
+// `pricing` is the published price its page shows (none: quoted), `skills`
+// the technical skills its page lists where the platform is the point, and
+// `examples` the projects its page links to.
 
 import { PRICE_COPY } from "./pricing";
+
+/** Which published price a service shows, on its page and in its Offers. */
+type ServicePricing = "website" | "hosting" | "monthly-fee";
+
+interface ServiceInfo {
+  slug: string;
+  title: string;
+  word: string;
+  colour: string;
+  summary: string;
+  tags: readonly string[];
+  pricing?: ServicePricing;
+  skills?: readonly string[];
+  /**
+   * Projects the page links to as examples, in order. A project only shows
+   * once it's published in WordPress, so a draft can be listed ahead of time.
+   */
+  examples?: readonly ServiceExample[];
+}
+
+/** A project shown as an example on a service's page. */
+export interface ServiceExample {
+  /** WordPress project slug. */
+  slug: string;
+  /** Small label above the title; case studies use their sector instead. */
+  label?: string;
+}
 
 export const SERVICES = [
   {
@@ -11,6 +41,7 @@ export const SERVICES = [
     title: "Website Design",
     word: "Design",
     colour: "#4b6ceb",
+    pricing: "website",
     summary:
       "Websites designed around your brand and your customers, and built so you can manage them yourself.",
     tags: ["WordPress", "Shopify", "Mobile-first"],
@@ -20,6 +51,7 @@ export const SERVICES = [
     title: "Website Development",
     word: "Digital",
     colour: "#e34beb",
+    pricing: "website",
     summary:
       "WordPress and Shopify builds: custom themes, plugins and the integrations that connect them.",
     tags: ["WordPress", "Shopify", "Integrations"],
@@ -32,6 +64,25 @@ export const SERVICES = [
     summary:
       "Web apps, portals and integrations built for how your business actually works, on whatever platform fits. Any platform, every day.",
     tags: ["Web apps", "Cloud", "AI"],
+    skills: [
+      "Microsoft Azure",
+      "AWS",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "Python",
+      "C# and .NET",
+      "PHP",
+      "AI and LLMs",
+      "APIs and integrations",
+      "Digital architecture",
+    ],
+    examples: [
+      { slug: "plow-foods-operations-portal" },
+      { slug: "pro-golf-management", label: "Game development · Our own" },
+      { slug: "we-were-earth", label: "Game development · Our own" },
+    ],
   },
   {
     slug: "ecommerce",
@@ -47,6 +98,7 @@ export const SERVICES = [
     title: "Web Hosting",
     word: "Reliability",
     colour: "#4bafeb",
+    pricing: "hosting",
     summary: `Managed WordPress hosting with backups, firewall, SSL and staging. ${PRICE_COPY.hostingShort}`,
     tags: ["Backups", "Firewall", "Staging"],
   },
@@ -82,16 +134,16 @@ export const SERVICES = [
     title: "Digital Management",
     word: "Support",
     colour: "#4bebc8",
+    pricing: "monthly-fee",
     summary:
       "Your website or online store looked after for a fixed monthly fee. Content, products, updates, email and domains, all handled.",
     tags: ["Fixed monthly fee", "Websites", "Online stores"],
   },
-] as const;
+] as const satisfies readonly ServiceInfo[];
 
-export type Service = (typeof SERVICES)[number];
-export type ServiceSlug = Service["slug"];
+export type ServiceSlug = (typeof SERVICES)[number]["slug"];
 
-export function getServiceMeta(slug: string): Service | undefined {
+export function getServiceMeta(slug: string): ServiceInfo | undefined {
   return SERVICES.find((s) => s.slug === slug);
 }
 
@@ -109,12 +161,13 @@ export function sortByServiceOrder<T extends { slug: string }>(
 }
 
 /**
- * The words the home hero cycles through ("Every Day <word>"), in the order
- * they were designed for. There are seven words but six gradient layers
- * (HERO_GRADIENT_LAYERS): HeroWordCycle shows no gradient on every seventh
- * word, so the pairing of words and colours shifts each lap.
+ * The services whose words the home hero cycles through ("Every Day <word>"),
+ * in the order they were designed for. Their colours, in the same order, are
+ * the rotating brand accents (lib/brand.ts). There are seven words but six
+ * gradient layers (HERO_GRADIENT_LAYERS): HeroWordCycle shows no gradient on
+ * every seventh word, so the pairing of words and colours shifts each lap.
  */
-export const HERO_WORDS: string[] = (
+const HERO_SERVICES = (
   [
     "development",
     "automation",
@@ -124,82 +177,36 @@ export const HERO_WORDS: string[] = (
     "digital-consulting",
     "website-reviews",
   ] satisfies ServiceSlug[]
-).map((slug) => getServiceMeta(slug)!.word);
+).map((slug) => getServiceMeta(slug)!);
 
-/**
- * The technical skills listed on a service's page, for services where the
- * platform is the point.
- */
-const SERVICE_SKILLS: Partial<Record<ServiceSlug, readonly string[]>> = {
-  "custom-application-development": [
-    "Microsoft Azure",
-    "AWS",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "Python",
-    "C# and .NET",
-    "PHP",
-    "AI and LLMs",
-    "APIs and integrations",
-    "Digital architecture",
-  ],
-};
+export const HERO_WORDS: string[] = HERO_SERVICES.map((s) => s.word);
+export const HERO_COLOURS: string[] = HERO_SERVICES.map((s) => s.colour);
+
+/** The default accent: "Every Day Reliability" blue (also --color-accent). */
+const DEFAULT_ACCENT = getServiceMeta("hosting")!.colour;
+
+/** A service's accent colour, or the default for an unknown slug. */
+export function serviceColour(slug: string): string {
+  return getServiceMeta(slug)?.colour ?? DEFAULT_ACCENT;
+}
 
 /** The technical skills a service's page lists, if any. */
 export function serviceSkills(slug: string): readonly string[] {
-  return SERVICE_SKILLS[slug as ServiceSlug] ?? [];
+  return getServiceMeta(slug)?.skills ?? [];
 }
-
-/** A project shown as an example on a service's page. */
-export interface ServiceExample {
-  /** WordPress project slug. */
-  slug: string;
-  /** Small label above the title; case studies use their sector instead. */
-  label?: string;
-}
-
-/**
- * Projects a service's page links to as examples, in order. A project only
- * shows once it's published in WordPress, so a draft can be listed here
- * ahead of time.
- */
-const SERVICE_EXAMPLES: Partial<
-  Record<ServiceSlug, readonly ServiceExample[]>
-> = {
-  "custom-application-development": [
-    { slug: "plow-foods-operations-portal" },
-    { slug: "pro-golf-management", label: "Game development · Our own" },
-    { slug: "we-were-earth", label: "Game development · Our own" },
-  ],
-};
 
 /** The example projects a service's page links to, if any. */
 export function serviceExamples(slug: string): readonly ServiceExample[] {
-  return SERVICE_EXAMPLES[slug as ServiceSlug] ?? [];
+  return getServiceMeta(slug)?.examples ?? [];
 }
-
-/**
- * Which published price a service's page shows. Drives both the price note
- * on the page and the Offer in its structured data.
- */
-export type ServicePricing = "website" | "hosting" | "monthly-fee";
-
-const SERVICE_PRICING: Partial<Record<ServiceSlug, ServicePricing>> = {
-  "website-design": "website",
-  development: "website",
-  hosting: "hosting",
-  "digital-management": "monthly-fee",
-};
 
 /** The published price a service shows, if it has one. */
 export function servicePricing(slug: string): ServicePricing | undefined {
-  return SERVICE_PRICING[slug as ServiceSlug];
+  return getServiceMeta(slug)?.pricing;
 }
 
 const PRICE_NOTES: Record<ServicePricing, string> = {
-  website: `${PRICE_COPY.website} ${PRICE_COPY.quoted}`,
+  website: PRICE_COPY.overview,
   hosting: PRICE_COPY.hosting,
   "monthly-fee":
     "A fixed monthly fee, with the scope agreed in a free chat first.",

@@ -5,6 +5,7 @@
 
 import type { FaqItem } from "@/lib/faq";
 import { HOSTING_ANNUAL, PRICES, dollars } from "@/lib/pricing";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { SERVICES, servicePricing } from "@/lib/services";
 import { FOUNDER, SITE, absoluteUrl } from "@/lib/site";
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
@@ -12,8 +13,18 @@ import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 export const ORG_ID = `${SITE.url}/#organization`;
 export const FOUNDER_ID = `${SITE.url}/#founder`;
 const WEBSITE_ID = `${SITE.url}/#website`;
-const CATALOG_ID = `${SITE.url}/services#catalog`;
-const BLOG_ID = `${SITE.url}/blog#blog`;
+const CATALOG_ID = absoluteUrl(`${sectionOf("service").path}#catalog`);
+const BLOG_ID = absoluteUrl(`${sectionOf("post").path}#blog`);
+
+/** Every published price is NZD, excluding GST. */
+const EX_GST = { priceCurrency: "NZD", valueAddedTaxIncluded: false } as const;
+
+/** An absolute URL for an optional site-relative or absolute one. */
+const abs = (url?: string) => (url ? absoluteUrl(url) : undefined);
+
+/** Keywords as schema.org's comma-separated text, or nothing. */
+const keywordText = (keywords?: string[]) =>
+  keywords?.length ? keywords.join(", ") : undefined;
 
 interface JsonLdProps {
   data: Record<string, unknown>;
@@ -60,8 +71,7 @@ export function LandingOfferJsonLd({
         priceSpecification: {
           "@type": "PriceSpecification",
           minPrice: price,
-          priceCurrency: "NZD",
-          valueAddedTaxIncluded: false,
+          ...EX_GST,
         },
         url: absoluteUrl(path),
         seller: { "@id": ORG_ID },
@@ -91,7 +101,7 @@ export function SiteJsonLd() {
       height: 500,
       caption: SITE.name,
     },
-    image: absoluteUrl("/opengraph-image"),
+    image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: SITE.description,
     slogan: SITE.tagline,
     telephone: SITE.phoneIntl,
@@ -104,8 +114,8 @@ export function SiteJsonLd() {
       addressCountry: SITE.country,
     },
     areaServed: [
-      { "@type": "City", name: "Auckland" },
-      { "@type": "Country", name: "New Zealand" },
+      { "@type": "City", name: SITE.city },
+      { "@type": "Country", name: SITE.countryName },
     ],
     priceRange: `From NZ${dollars(PRICES.website)} + GST`,
     currenciesAccepted: "NZD",
@@ -141,6 +151,7 @@ export function SiteJsonLd() {
     "@id": FOUNDER_ID,
     name: FOUNDER.name,
     jobTitle: FOUNDER.jobTitle,
+    description: FOUNDER.bio,
     url: absoluteUrl(FOUNDER.profilePath),
     ...(FOUNDER.photo ? { image: absoluteUrl(FOUNDER.photo) } : {}),
     worksFor: { "@id": ORG_ID },
@@ -175,12 +186,11 @@ export function SiteJsonLd() {
  */
 export function serviceOffers(slug: string) {
   const url = absoluteUrl(itemPath("service", slug));
-  const exGst = { priceCurrency: "NZD", valueAddedTaxIncluded: false };
   /** A recurring price: per month ("MON") or per year ("ANN"). */
   const recurring = (price: number, unit: "MON" | "ANN") => ({
     "@type": "UnitPriceSpecification",
     price,
-    ...exGst,
+    ...EX_GST,
     unitText: unit === "MON" ? "month" : "year",
     referenceQuantity: {
       "@type": "QuantitativeValue",
@@ -199,7 +209,7 @@ export function serviceOffers(slug: string) {
         priceSpecification: {
           "@type": "PriceSpecification",
           minPrice: PRICES.website,
-          ...exGst,
+          ...EX_GST,
         },
       },
     ];
@@ -390,7 +400,7 @@ export function ArticleJsonLd({
         description,
         datePublished,
         dateModified: dateModified ?? datePublished,
-        keywords: keywords?.length ? keywords.join(", ") : undefined,
+        keywords: keywordText(keywords),
         image: image ? [absoluteUrl(image)] : undefined,
         url,
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -432,9 +442,9 @@ export function ServiceJsonLd({
         name,
         description,
         url,
-        image: image ? absoluteUrl(image) : undefined,
+        image: abs(image),
         serviceType: name,
-        areaServed: { "@type": "Country", name: "New Zealand" },
+        areaServed: { "@type": "Country", name: SITE.countryName },
         provider: { "@id": ORG_ID },
         offers: offers.length ? offers : undefined,
       }}
@@ -470,7 +480,7 @@ export function ProjectJsonLd({
         name,
         description,
         url,
-        image: image ? absoluteUrl(image) : undefined,
+        image: abs(image),
         datePublished,
         dateModified: dateModified ?? datePublished,
         inLanguage: SITE.language,
@@ -478,7 +488,7 @@ export function ProjectJsonLd({
         about: client
           ? { "@type": "Organization", name: client.name, url: client.url }
           : undefined,
-        keywords: keywords?.length ? keywords.join(", ") : undefined,
+        keywords: keywordText(keywords),
       }}
     />
   );

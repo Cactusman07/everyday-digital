@@ -10,6 +10,7 @@
 // `transform` the button's own hover style uses rather than replacing it.
 
 import { useEffect } from "react";
+import { REDUCED_MOTION } from "@/lib/scroll";
 
 /** What pulls: buttons, the hero calls to action, and anything opted in. */
 export const MAGNETIC = ".btn, .cta, [data-magnetic]";
@@ -34,7 +35,7 @@ interface Spring {
 export default function MagneticButtons() {
   useEffect(() => {
     const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduce = window.matchMedia(REDUCED_MOTION);
     const springs = new Map<HTMLElement, Spring>();
     let active: HTMLElement | null = null;
     let frame = 0;

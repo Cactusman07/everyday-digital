@@ -10,9 +10,7 @@
 }
 
 .stats {
-  list-style: none;
   margin: 0 0 28px;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
@@ -119,9 +117,6 @@
   margin-top: 14px;
 }
 .lp__steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 16px;
 }

@@ -3,6 +3,7 @@
 
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
+import ExternalLink from "./ExternalLink";
 
 export default function BookingLink({
   className = "btn",
@@ -12,13 +13,8 @@ export default function BookingLink({
   children?: ReactNode;
 }) {
   return (
-    <a
-      href={SITE.bookingUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={className}
-    >
+    <ExternalLink href={SITE.bookingUrl} className={className}>
       {children}
-    </a>
+    </ExternalLink>
   );
 }

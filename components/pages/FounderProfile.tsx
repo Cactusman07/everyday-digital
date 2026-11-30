@@ -4,15 +4,15 @@
 
 import FounderAvatar from "@/components/shared/FounderAvatar";
 import { FOUNDER, SITE } from "@/lib/site";
+import ExternalLink from "@/components/shared/ExternalLink";
 
 export default function FounderProfile() {
-  const firstName = FOUNDER.name.split(" ")[0];
   return (
     <section className="founder mt-10" aria-labelledby="founder-name">
       <FounderAvatar size={112} />
       <div>
         <h2 id="founder-name" className="founder__name">
-          Meet {firstName}
+          Meet {FOUNDER.firstName}
         </h2>
         <p className="founder__role">
           {FOUNDER.jobTitle} of {SITE.name}
@@ -22,15 +22,9 @@ export default function FounderProfile() {
             {p}
           </p>
         ))}
-        <a
-          href={FOUNDER.linkedIn}
-          target="_blank"
-          rel="me noopener noreferrer"
-          className="text-link"
-        >
+        <ExternalLink href={FOUNDER.linkedIn} rel="me" className="text-link">
           {FOUNDER.name} on LinkedIn
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        </ExternalLink>
       </div>
     </section>
   );

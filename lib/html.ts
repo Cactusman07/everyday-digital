@@ -54,7 +54,7 @@ const META_DESCRIPTION_LENGTH = 158;
  * Plain-text excerpt of at most `max` characters, cut at a word boundary and
  * finished with an ellipsis when shortened.
  */
-export function excerptText(html = "", max = 160): string {
+export function excerptText(html = "", max: number): string {
   const text = stripHtml(html);
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
@@ -136,9 +136,8 @@ export function withHeadingIds(html = ""): { html: string; toc: TocItem[] } {
  * @param base - Prefixed to links that start with "/".
  */
 export function htmlToMarkdown(html = "", headingOffset = 0, base = "") {
-  const inline = (t: string) => stripHtml(t);
   const wrap = (mark: string) => (_: string, __: string, t: string) =>
-    inline(t) ? `${mark}${inline(t)}${mark}` : "";
+    stripHtml(t) ? `${mark}${stripHtml(t)}${mark}` : "";
 
   const markdown = html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
@@ -146,8 +145,8 @@ export function htmlToMarkdown(html = "", headingOffset = 0, base = "") {
     .replace(
       /<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,
       (_, href: string, t: string) =>
-        inline(t)
-          ? `[${inline(t)}](${href.startsWith("/") ? base + href : href})`
+        stripHtml(t)
+          ? `[${stripHtml(t)}](${href.startsWith("/") ? base + href : href})`
           : "",
     )
     .replace(/<(strong|b)\b[^>]*>([\s\S]*?)<\/\1>/gi, wrap("**"))
@@ -156,11 +155,11 @@ export function htmlToMarkdown(html = "", headingOffset = 0, base = "") {
     .replace(
       /<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi,
       (_, n: string, t: string) =>
-        `\n\n${"#".repeat(Math.min(6, Number(n) + headingOffset))} ${inline(t)}\n\n`,
+        `\n\n${"#".repeat(Math.min(6, Number(n) + headingOffset))} ${stripHtml(t)}\n\n`,
     )
     .replace(
       /<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi,
-      (_, t: string) => `\n\n> ${inline(t)}\n\n`,
+      (_, t: string) => `\n\n> ${stripHtml(t)}\n\n`,
     )
     .replace(/<li[^>]*>/gi, "\n- ")
     .replace(/<\/(p|div|ul|ol|figure|figcaption|table|section)>/gi, "\n\n")

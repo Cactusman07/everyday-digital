@@ -3,12 +3,12 @@
 // everything below it. WordPress sections degrade to nothing if the CMS is
 // unreachable, so the home page always renders.
 
-import FaqSection from "@/components/home/FaqSection";
 import HomeScrollEffects from "@/components/home/HomeScrollEffects";
 import LogoWall from "@/components/home/LogoWall";
 import {
   DiveChrome,
   DiveIntro,
+  FaqSection,
   LatestPosts,
   Manifesto,
   Outro,

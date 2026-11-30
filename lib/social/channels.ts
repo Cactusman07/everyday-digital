@@ -190,7 +190,11 @@ async function linkedInThumbnail(
       (await init.json()) as { value?: { uploadUrl: string; image: string } }
     ).value;
     if (!upload) return undefined;
-    const img = await fetch(image, { signal: AbortSignal.timeout(10000) });
+    // No redirects: the CMS check on `image` must hold for the final URL too
+    const img = await fetch(image, {
+      redirect: "error",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
     const put = await fetch(upload.uploadUrl, {
       method: "PUT",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

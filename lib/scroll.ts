@@ -1,4 +1,7 @@
-// Browser-only scroll helpers for the client components' effects.
+// Browser-only scroll and motion helpers for the client components' effects.
+
+/** Media query for visitors who ask for reduced motion. */
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /**
  * Calls `frame` at most once per animation frame while the page scrolls or
@@ -40,4 +43,4 @@ export function throughViewport(el: Element): number {
 
 /** Whether the visitor has asked for less motion. */
 export const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.matchMedia(REDUCED_MOTION).matches;

@@ -24,16 +24,11 @@ export interface LandingPage {
   /** Three short proof points under the hero. */
   proof: { value: string; label: string }[];
   bullets: string[];
-  steps?: { title: string; body: string }[];
+  steps: { title: string; body: string }[];
   faq: FaqItem[];
   cta: string;
   /** Pre-selects this service in the contact form. */
   formService: ServiceSlug;
-  /**
-   * Lets search engines index the page. robots.txt doesn't block /lp/, so
-   * the noindex tag on the rest stays visible to crawlers.
-   */
-  indexable?: boolean;
 }
 
 const HOSTING_FAQ: FaqItem = {

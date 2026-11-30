@@ -46,7 +46,7 @@ define( 'EDD_REVALIDATE_SECRET', 'same value as REVALIDATE_SECRET in Vercel' );
 WP Publish / Update / Unpublish / Trash / Restore, or deleting a published item
   → transition_post_status / before_delete_post hook
   → POST /api/revalidate  { "all": false, "type": "project", "slug": "home-office-space" }
-  → Next.js purges the wp:projects tag and the /, /sitemap.xml and /projects/home-office-space paths
+  → Next.js purges the wp:projects tag (and wp:testimonials, which show their project) and the /, /sitemap.xml and /projects/home-office-space paths
   → the next request is rebuilt from fresh WordPress data
 ```
 
@@ -67,7 +67,7 @@ curl -X POST https://everydaydigital.co.nz/api/revalidate \
   -H "Authorization: Bearer YOUR_SECRET" \
   -H "Content-Type: application/json" \
   -d '{"type":"project","slug":"home-office-space"}'
-# → {"ok":true,"revalidated":["wp:projects"],"paths":["/","/sitemap.xml","/projects/home-office-space"],"indexnow":200,"at":"…"}
+# → {"ok":true,"revalidated":["wp:projects","wp:testimonials"],"paths":["/","/sitemap.xml","/projects/home-office-space"],"indexnow":200,"at":"…"}
 ```
 
 Send `{"all":true}` to purge everything. `indexnow` is the IndexNow HTTP status, or `"skipped"` outside production or for a full purge. A wrong or missing secret returns 401. A missing `REVALIDATE_SECRET` env var returns 500.

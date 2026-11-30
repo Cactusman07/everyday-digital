@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCmsMediaUrl, preferCmsImage } from "./images";
+import { isCmsMediaUrl } from "./images";
 
 describe("isCmsMediaUrl", () => {
   it("accepts media on the CMS and the local Docker WordPress", () => {
@@ -24,14 +24,5 @@ describe("isCmsMediaUrl", () => {
       undefined,
     ])
       expect(isCmsMediaUrl(url)).toBe(false);
-  });
-});
-
-describe("preferCmsImage", () => {
-  it("falls back when the CMS image can't be optimised", () => {
-    expect(preferCmsImage("https://example.com/a.jpg", "/b.jpg")).toBe(
-      "/b.jpg",
-    );
-    expect(preferCmsImage(undefined, "/b.jpg")).toBe("/b.jpg");
   });
 });

@@ -60,6 +60,6 @@
    border-* and so on (e.g. text-accent). */
 @theme {
   --color-light-blue: #c0ffff;
-  /* The default accent (lib/brand.ts DEFAULT_ACCENT) */
+  /* The default accent (the hosting colour in lib/services.ts) */
   --color-accent: #4bafeb;
 }

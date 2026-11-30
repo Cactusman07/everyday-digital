@@ -21,13 +21,18 @@ export const HOSTING_ANNUAL = PRICES.hostingMonthly * 10;
 /** "$1500" — whole dollars, no thousands separator, matching the site's style. */
 export const dollars = (n: number) => `$${n}`;
 
+const WEBSITE = `A simple website designed & developed in WordPress starts at ${dollars(PRICES.website)} + GST.`;
+const QUOTE_TERMS =
+  "quoted at a fixed price after a free consultation and chat, so you know the cost before we start.";
+const QUOTED = `Everything else is ${QUOTE_TERMS}`;
+
 export const PRICE_COPY = {
-  website: `A simple website designed & developed in WordPress starts at ${dollars(PRICES.website)} + GST.`,
-  quoted:
-    "Everything else is quoted at a fixed price after a free consultation and chat, so you know the cost before we start.",
+  website: WEBSITE,
+  quoted: QUOTED,
+  /** The website price, then how everything else is priced. */
+  overview: `${WEBSITE} ${QUOTED}`,
   /** For a service with no published price. */
-  quotedService:
-    "Quoted at a fixed price after a free consultation and chat, so you know the cost before we start.",
+  quotedService: `Q${QUOTE_TERMS.slice(1)}`,
   hosting: `Website hosting is ${dollars(PRICES.hostingMonthly)} a month, including one hour of free updates each month. Pay annually and get two months free (${dollars(HOSTING_ANNUAL)} a year). Hosting for a WooCommerce store is ${dollars(PRICES.ecommerceHostingMonthly)} a month. Prices exclude GST.`,
   /** Short form for cards and share images. */
   hostingShort: `Websites ${dollars(PRICES.hostingMonthly)} a month with an hour of free updates. WooCommerce stores ${dollars(PRICES.ecommerceHostingMonthly)} a month.`,

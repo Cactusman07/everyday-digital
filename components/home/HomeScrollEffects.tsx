@@ -9,7 +9,7 @@
 // on, movement is skipped and content stays readable.
 
 import { useEffect } from "react";
-import { clamp, onScrollFrame } from "@/lib/scroll";
+import { clamp, onScrollFrame, prefersReducedMotion } from "@/lib/scroll";
 
 // 0 → 1 while a tall section scrolls past a viewport-high sticky child
 function pin(el: Element) {
@@ -23,9 +23,7 @@ export default function HomeScrollEffects() {
       document.querySelector(s) as T | null;
     const qa = <T extends Element = HTMLElement>(s: string) =>
       Array.from(document.querySelectorAll(s)) as T[];
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduce = prefersReducedMotion();
 
     const header = q("#header");
     const title = q("#title");

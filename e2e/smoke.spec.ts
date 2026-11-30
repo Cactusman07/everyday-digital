@@ -49,4 +49,24 @@ test.describe("Smoke tests", () => {
     expect(text).toContain("User-Agent");
     expect(text).toContain("Sitemap:");
   });
+
+  test("pages are served as Markdown to AI assistants", async ({ request }) => {
+    const post = "/blog/getting-your-website-ready-for-ai-search";
+    for (const response of [
+      await request.get(`${post}.md`),
+      await request.get(post, { headers: { accept: "text/markdown" } }),
+    ]) {
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("text/markdown");
+      expect(response.headers()["link"]).toContain('rel="canonical"');
+      const text = await response.text();
+      expect(text).toContain("# Getting your website ready for AI search");
+      expect(text).toContain("## Why it matters");
+    }
+    const blog = await (await request.get("/blog.md")).text();
+    expect(blog).toContain(`${post}.md`);
+    // Browsers still get HTML
+    const html = await request.get(post);
+    expect(html.headers()["content-type"]).toContain("text/html");
+  });
 });

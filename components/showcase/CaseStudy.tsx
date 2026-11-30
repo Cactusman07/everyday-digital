@@ -23,6 +23,7 @@ import { testimonialFor } from "@/lib/testimonials";
 import type { WPProject, WPTestimonial } from "@/lib/wordpress";
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import OutlineIcon from "@/components/shared/OutlineIcon";
+import ExternalLink from "@/components/shared/ExternalLink";
 
 /** How many other case studies to suggest at the foot of the page. */
 const RELATED_COUNT = 3;
@@ -52,7 +53,7 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
         datePublished={gmt(project.dateGmt)}
         dateModified={gmt(project.modifiedGmt)}
         client={{ name: meta.client, url: meta.url }}
-        keywords={[...meta.services, ...meta.stack]}
+        keywords={[meta.sector, ...meta.services, ...meta.stack]}
       />
 
       <div className="home-wrap">
@@ -75,14 +76,9 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
           <p className="lede case__summary">{meta.summary}</p>
           <div className="section-actions">
             {meta.url && (
-              <a
-                href={meta.url}
-                target="_blank"
-                rel="noreferrer"
-                className="btn"
-              >
+              <ExternalLink href={meta.url} className="btn">
                 Visit {displayUrl(meta.url)}
-              </a>
+              </ExternalLink>
             )}
             <Link href="/contact" className="btn btn--accent">
               Start a project like this
@@ -97,7 +93,7 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
             src={hero}
             alt={`${meta.client} website`}
             fill
-            priority
+            preload
             sizes="100vw"
             className="case__hero-img"
           />
@@ -151,11 +147,7 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
             page" list when there are enough headings, and reading progress */}
         {project.content && (
           <div className="case__body">
-            <ArticleBody
-              html={project.content}
-              as="article"
-              alwaysShowProgress
-            />
+            <ArticleBody html={project.content} article />
           </div>
         )}
 

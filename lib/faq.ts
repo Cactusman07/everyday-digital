@@ -11,7 +11,7 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: "How much does a website cost?",
-    a: `${PRICE_COPY.website} ${PRICE_COPY.quoted}`,
+    a: PRICE_COPY.overview,
   },
   {
     q: "What does hosting cost, and what's included?",

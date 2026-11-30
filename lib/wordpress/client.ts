@@ -1,5 +1,6 @@
 // Low-level WPGraphQL access. Server-side only.
 
+import { env } from "../env";
 import type { CacheTag } from "./content-types";
 
 /**
@@ -12,7 +13,7 @@ const FALLBACK_REVALIDATE_SECONDS = 60 * 5;
 const MAX_PAGES = 50;
 
 function graphqlUrl(): string {
-  const url = process.env.WORDPRESS_GRAPHQL_URL;
+  const url = env("WORDPRESS_GRAPHQL_URL");
   if (!url) {
     throw new Error(
       "Missing WORDPRESS_GRAPHQL_URL environment variable. " +

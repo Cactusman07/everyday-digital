@@ -11,21 +11,22 @@ const MIN_HEADINGS_FOR_CONTENTS = 3;
 
 export default function ArticleBody({
   html,
-  as: Tag = "div",
-  alwaysShowProgress = false,
+  article = false,
 }: {
   /** Sanitised WordPress HTML. */
   html: string;
-  /** "article" for a self-contained post, project or service. */
-  as?: "div" | "article";
-  /** Show the progress bar even when the text is too short for contents. */
-  alwaysShowProgress?: boolean;
+  /**
+   * A self-contained post, project or service: an <article>, with the
+   * progress bar even when the text is too short for contents.
+   */
+  article?: boolean;
 }) {
+  const Tag = article ? "article" : "div";
   const { html: withIds, toc } = withHeadingIds(html);
   const hasContents = toc.length >= MIN_HEADINGS_FOR_CONTENTS;
   return (
     <>
-      {(alwaysShowProgress || hasContents) && <ReadingProgress />}
+      {(article || hasContents) && <ReadingProgress />}
       <div className={`show__body${hasContents ? "" : " show__body--solo"}`}>
         {hasContents && <TableOfContents items={toc} />}
         {/* data-article: what ReadingProgress measures against */}

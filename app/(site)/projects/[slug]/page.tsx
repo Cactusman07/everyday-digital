@@ -27,7 +27,10 @@ export default async function ProjectPage(props: SlugParams) {
         <BreadcrumbJsonLd
           items={[
             { name: "Home", url: "/" },
-            { name: "Projects", url: sectionOf("project").path },
+            {
+              name: sectionOf("project").label,
+              url: sectionOf("project").path,
+            },
             { name: caseStudy.client, url: path },
           ]}
         />

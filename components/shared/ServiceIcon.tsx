@@ -4,8 +4,7 @@
 // Hover styling: app/styles/components/service-icon.css (.sicon / .has-sicon).
 
 import type { CSSProperties, ReactNode } from "react";
-import { DEFAULT_ACCENT } from "@/lib/brand";
-import { getServiceMeta } from "@/lib/services";
+import { serviceColour, type ServiceSlug } from "@/lib/services";
 
 const gear = (cx: number, cy: number, r: number) => (
   <>
@@ -22,7 +21,8 @@ const gear = (cx: number, cy: number, r: number) => (
   </>
 );
 
-const ICONS: Record<string, ReactNode> = {
+// Typed by slug, so tsc fails if a service has no icon.
+const ICONS: Record<ServiceSlug, ReactNode> = {
   "website-design": (
     <>
       <rect x="5" y="8" width="54" height="36" rx="4" />
@@ -111,7 +111,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-export const hasServiceIcon = (slug: string) => Object.hasOwn(ICONS, slug);
+export const hasServiceIcon = (slug: string): slug is ServiceSlug =>
+  Object.hasOwn(ICONS, slug);
 
 export default function ServiceIcon({
   slug,
@@ -122,13 +123,11 @@ export default function ServiceIcon({
   size?: number;
   className?: string;
 }) {
-  const icon = ICONS[slug];
-  if (!icon) return null;
-  const colour = getServiceMeta(slug)?.colour ?? DEFAULT_ACCENT;
+  if (!hasServiceIcon(slug)) return null;
   return (
     <svg
       className={`sicon ${className}`}
-      style={{ "--k": colour } as CSSProperties}
+      style={{ "--k": serviceColour(slug) } as CSSProperties}
       width={size}
       height={size}
       viewBox="0 0 64 64"
@@ -139,7 +138,7 @@ export default function ServiceIcon({
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {icon}
+      {ICONS[slug]}
     </svg>
   );
 }

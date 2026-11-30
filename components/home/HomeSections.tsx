@@ -23,6 +23,8 @@ import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
 import BookingLink from "@/components/shared/BookingLink";
 import StatCount from "@/components/shared/StatCount";
+import FaqList from "@/components/shared/FaqList";
+import { FAQ } from "@/lib/faq";
 
 const MANIFESTO =
   "We design, build and host websites and online stores, then automate the busywork behind them. WordPress and Shopify specialists. Fixed prices, agreed before we start.";
@@ -166,9 +168,7 @@ export function PriceCount() {
           numClassName="dive-price__big"
         />
       </div>
-      <p className="dive-price__p">
-        {PRICE_COPY.website} {PRICE_COPY.quoted}
-      </p>
+      <p className="dive-price__p">{PRICE_COPY.overview}</p>
       <div className="section-actions dive-center">
         <BookingLink className="btn btn--accent btn--lg">
           Book a free consultation
@@ -313,7 +313,7 @@ export function Outro() {
       </div>
       <footer className="dive-outro__foot">
         <span>
-          {copyright()} · {SITE.city}, New Zealand
+          {copyright()} · {SITE.city}, {SITE.countryName}
         </span>
         <nav aria-label="Footer">
           {FOOTER_LINKS.map((l) => (
@@ -324,6 +324,23 @@ export function Outro() {
         </nav>
         <SocialLinks className="flex gap-3" itemClassName="" />
       </footer>
+    </section>
+  );
+}
+
+/** The home page FAQ. app/(home)/page.tsx also emits it as FAQPage JSON-LD. */
+export function FaqSection() {
+  return (
+    <section id="faq" className="home-section" aria-labelledby="faq-h">
+      <div className="home-wrap home-wrap--narrow">
+        <p className="eyebrow">Questions</p>
+        <h2 id="faq-h" className="display">
+          Before you
+          <br />
+          get in touch.
+        </h2>
+        <FaqList items={FAQ} reveal />
+      </div>
     </section>
   );
 }

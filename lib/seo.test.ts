@@ -31,6 +31,14 @@ describe("pageMetadata", () => {
     });
   });
 
+  it("links each indexable page to its Markdown version", () => {
+    const types = (path: string, noindex?: boolean) =>
+      pageMetadata({ title: "x", path, noindex }).alternates?.types;
+    expect(types("/about")).toEqual({ "text/markdown": "/about.md" });
+    expect(types("/")).toEqual({ "text/markdown": "/llms.txt" });
+    expect(types("/lp/x", true)).toBeUndefined();
+  });
+
   it("sets noindex only when asked", () => {
     expect(pageMetadata({ title: "x", path: "/x" }).robots).toBeUndefined();
     expect(

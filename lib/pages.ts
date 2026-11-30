@@ -23,8 +23,8 @@ export interface PageConfig {
   /** Replaces the page body with the contact form. */
   contactForm?: boolean;
   /**
-   * schema.org type for a page without a listing. Pages with a listing get
-   * Blog or CollectionPage from components/seo/PageJsonLd.tsx.
+   * schema.org type for the page. The blog, projects and services listings
+   * get Blog or CollectionPage from components/seo/PageJsonLd.tsx instead.
    */
   schemaType?: "AboutPage" | "ContactPage";
 }

@@ -18,13 +18,13 @@ import FounderAvatar from "@/components/shared/FounderAvatar";
 import ScriptTitle from "@/components/shared/ScriptTitle";
 import ServiceIcon from "@/components/shared/ServiceIcon";
 import Testimonials from "@/components/shared/Testimonials";
-import { DEFAULT_ACCENT } from "@/lib/brand";
 import { formatDate, newestFirst } from "@/lib/dates";
 import { readingMinutes, stripHtml } from "@/lib/html";
 import { PRICE_COPY } from "@/lib/pricing";
 import {
   SERVICES,
   getServiceMeta,
+  serviceColour,
   servicePriceNote,
   serviceSkills,
   sortByServiceOrder,
@@ -178,7 +178,7 @@ export default function ItemShowcase({
       <div
         id="content"
         className="show"
-        style={{ "--k": service?.colour ?? DEFAULT_ACCENT } as CSSProperties}
+        style={{ "--k": serviceColour(item.slug) } as CSSProperties}
       >
         <BreadcrumbJsonLd
           items={[
@@ -237,14 +237,14 @@ export default function ItemShowcase({
                 src={image.sourceUrl}
                 alt={image.altText || item.title}
                 fill
-                priority
+                preload
                 sizes="(max-width: 1200px) 100vw, 1200px"
               />
             </figure>
           )
         )}
 
-        <ArticleBody html={item.content} as="article" alwaysShowProgress />
+        <ArticleBody html={item.content} article />
         {type === "service" && <ServiceSkills slug={item.slug} />}
         {showcase.type === "service" && (
           <ServiceExamples

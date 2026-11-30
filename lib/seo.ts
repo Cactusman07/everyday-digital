@@ -4,10 +4,12 @@
 
 import type { Metadata } from "next";
 import { decodeEntities } from "./html";
+import { markdownPath } from "./llms";
 import { FOUNDER, SITE, absoluteUrl } from "./site";
 import type { WPSeo } from "./wordpress/types";
 
-const DEFAULT_OG_IMAGE = "/opengraph-image";
+/** The site-wide share card (app/opengraph-image.tsx). */
+export const DEFAULT_OG_IMAGE = "/opengraph-image";
 
 /** Share card size, used by every generated Open Graph image. */
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -75,7 +77,11 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      // The page as Markdown, for AI assistants (app/md/)
+      ...(!noindex && { types: { "text/markdown": markdownPath(path) } }),
+    },
     openGraph: article
       ? {
           ...base,

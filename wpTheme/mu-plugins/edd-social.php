@@ -39,6 +39,9 @@ final class EDD_Social_Share {
 	private const META_RESULT = '_edd_social_result';
 	private const CRON_HOOK   = 'edd_social_send';
 
+	/** Who may use "Share again now". */
+	private const RESEND_CAP = 'edit_others_posts';
+
 	/** Seconds to wait for the website, which writes captions and posts before replying. */
 	private const TIMEOUT = 60;
 
@@ -48,7 +51,8 @@ final class EDD_Social_Share {
 		add_action( self::CRON_HOOK, array( __CLASS__, 'send' ), 10, 1 );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_box' ) );
 		add_action( 'save_post', array( __CLASS__, 'save_box' ), 10, 1 );
-		EDD_Common::on_admin_action( 'edd_social_resend', 'edit_post', array( __CLASS__, 'resend' ) );
+		// Editors only: a re-share posts to the company accounts again, past "skip".
+		EDD_Common::on_admin_action( 'edd_social_resend', self::RESEND_CAP, array( __CLASS__, 'resend' ) );
 	}
 
 	/** The canonical content type of a shared post, or null if it isn't shared. */
@@ -172,7 +176,7 @@ final class EDD_Social_Share {
 				echo '<p style="color:#b32d2e">' . esc_html( $result['error'] ) . '</p>';
 			}
 		}
-		if ( 'publish' === $post->post_status ) {
+		if ( 'publish' === $post->post_status && current_user_can( self::RESEND_CAP, $post->ID ) ) {
 			echo '<p><a class="button" href="' . esc_url( EDD_Common::admin_action_url( 'edd_social_resend', $post->ID ) ) . '">Share again now</a></p>';
 		}
 	}

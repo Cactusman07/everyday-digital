@@ -12,14 +12,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import OutlineIcon from "@/components/shared/OutlineIcon";
 import { HERO_GRADIENT_LAYERS } from "@/lib/brand";
+import { REDUCED_MOTION } from "@/lib/scroll";
 import { HERO_WORDS } from "@/lib/services";
 import { SITE } from "@/lib/site";
 
 const morphSeconds = 2;
 const cooldownSeconds = 0.5;
 const blurPx = 12;
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** True when the visitor asks for reduced motion (false on the server). */
 function usePrefersReducedMotion() {

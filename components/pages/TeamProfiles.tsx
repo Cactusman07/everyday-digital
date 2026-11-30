@@ -10,7 +10,7 @@ import { isCmsMediaUrl } from "@/lib/wordpress/images";
 import ProfileDialog from "./ProfileDialog";
 
 /** A team member plus their short bio as plain text (worked out on the server). */
-export type TeamProfile = WPTeamMember & { bio: string };
+type TeamProfile = WPTeamMember & { bio: string };
 
 export default function TeamProfiles({ team }: { team: TeamProfile[] }) {
   const [active, setActive] = useState<TeamProfile | null>(null);

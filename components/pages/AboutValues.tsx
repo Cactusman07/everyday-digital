@@ -1,8 +1,11 @@
-// The values and process sections on the About page, below the WordPress copy.
+// The About page sections below the WordPress copy: recent work, values and
+// how we work.
 
 import Link from "next/link";
 import OutlineIcon from "@/components/shared/OutlineIcon";
 import type { ReactNode } from "react";
+import CaseStudyCards from "@/components/shared/CaseStudyCards";
+import { CASE_STUDIES } from "@/lib/case-studies";
 
 /** The 20px outline icon used on each value card. */
 const ValueIcon = ({ children }: { children: ReactNode }) => (
@@ -84,7 +87,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 export default function AboutValues() {
   return (
     <div className="mt-10 space-y-10">
-      <div className="border-l-4 border-[#4b6ceb] rounded-r-xl bg-white/5 px-6 py-5">
+      <div className="border-l-4 border-(--edd-indigo) rounded-r-xl bg-white/5 px-6 py-5">
         <SectionTitle>Our Mission</SectionTitle>
         <p className="text-white/70 text-base leading-relaxed m-0">
           We believe the digital world should work for{" "}
@@ -145,5 +148,15 @@ export default function AboutValues() {
         </Link>
       </div>
     </div>
+  );
+}
+
+/** "Recent work" on the About page: the case studies, as proof of what we do. */
+export function RecentWork() {
+  return (
+    <section className="mt-10">
+      <SectionTitle>Recent work</SectionTitle>
+      <CaseStudyCards studies={CASE_STUDIES} />
+    </section>
   );
 }

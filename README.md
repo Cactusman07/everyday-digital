@@ -91,13 +91,14 @@ app/                       Routes (Next.js App Router)
   lp/[slug]/               Landing pages for ads (lib/landing.ts); no site header
   api/revalidate/          On-demand cache purge, called by WordPress
   api/social/              Social posting, called by WordPress
+  md/[...path]/            Each page as Markdown for AI assistants (rewrites in next.config.ts)
   sitemap.ts, robots.ts, manifest.ts, feed.xml/, llms.txt/, llms-full.txt/, opengraph-image.tsx
   globals.css              Tailwind entry point; imports app/styles/ in cascade order
   styles/                  Site CSS: tokens, base, layout/, components/ and per-page files
 components/
   layout/                  Header, hero, menu, footer, loading screen
   home/                    Home page sections and their scroll effects
-  pages/                   WordPress page layout and its lists (services, projects, posts, team)
+  pages/                   WordPress page layout, its lists (services, projects, posts, team) and the About page sections
   showcase/                Blog post, project, service and case-study pages
   shared/                  Building blocks used across pages (testimonials, FAQ, contact form…)
   seo/                     JSON-LD structured data
@@ -110,7 +111,7 @@ lib/
   seo.ts, og.tsx, llms.ts  Page metadata, share images, llms.txt sections
   html.ts, dates.ts, testimonials.ts, brand.ts, scroll.ts, auth.ts, env.ts
   social/                  Captions and channel posting for /api/social
-wpTheme/                   WordPress theme (post types) and mu-plugins (revalidate, social)
+wpTheme/                   WordPress theme (post types, testimonial → project box) and mu-plugins (common, revalidate, social)
 e2e/                       Playwright smoke tests and the mock WordPress fixture
 scripts/                   Screenshot capture, PHP lint, mock WordPress for e2e
 docs/                      Deployment, social automation, SEO audit, marketing plan
@@ -126,7 +127,7 @@ docs/                      Deployment, social automation, SEO audit, marketing p
   - **Listing pages:** Blog and CollectionPage.
   - **Also:** FAQPage, OfferCatalog and breadcrumbs.
 - **Sitemap:** last-modified dates and images.
-- **Machine-readable versions:** an RSS feed, `/llms.txt` and `/llms-full.txt` for AI assistants.
+- **Machine-readable versions:** an RSS feed, `/llms.txt` and `/llms-full.txt` for AI assistants, and every page as Markdown at its URL + `.md` (or with `Accept: text/markdown`; see `app/md/`).
 - **robots.txt:** blocks only `/api/` and sets an explicit AI-crawler policy.
 - **IndexNow:** pinged when content changes.
 
@@ -144,4 +145,4 @@ The site aims for WCAG 2.2 AA:
 
 ## Security
 
-`next.config.ts` sends baseline security headers on every response: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and a `Permissions-Policy`. There is no Content Security Policy yet. The two webhook routes check a bearer secret in constant time (`lib/auth.ts`) and refuse every request when their secret isn't set.
+`next.config.ts` sends security headers on every response: a static Content Security Policy (not on preview deployments, so the Vercel toolbar works), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and a `Permissions-Policy`. The pages are pre-rendered, so the policy can't use nonces and allows Next.js's inline scripts; it still limits where everything else loads from and posts to. A new third-party script, image host or form endpoint must be added to it. The two webhook routes check a bearer secret in constant time (`lib/auth.ts`) and refuse every request when their secret isn't set.

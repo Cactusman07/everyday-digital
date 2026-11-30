@@ -8,9 +8,6 @@ import { SERVICES, getServiceMeta, type ServiceSlug } from "@/lib/services";
 import { FOUNDER, SITE, telHref } from "@/lib/site";
 import OutlineIcon from "./OutlineIcon";
 
-/** How the founder signs off ("Sam"). */
-const FIRST_NAME = FOUNDER.name.split(" ")[0];
-
 /** Formspree form id (public; it's in the form's action URL). */
 const FORMSPREE_FORM_ID = "mojzdnpq";
 
@@ -42,6 +39,41 @@ export default function ContactForm({
   useEffect(() => {
     if (state.succeeded) successHeading.current?.focus();
   }, [state.succeeded]);
+  /**
+   * Props for a required field and its error message: the error is announced
+   * when it appears, and the field points at it while it's invalid.
+   */
+  const required = (name: "name" | "email" | "message", label: string) => {
+    const errorId = `${id}-${name}-error`;
+    const invalid = !!state.errors?.getFieldErrors(name).length;
+    return {
+      label: (
+        <label htmlFor={`${id}-${name}`}>
+          {label} <span aria-hidden="true">*</span>
+        </label>
+      ),
+      field: {
+        id: `${id}-${name}`,
+        name,
+        required: true,
+        "aria-invalid": invalid || undefined,
+        "aria-describedby": invalid ? errorId : undefined,
+      },
+      error: (
+        <ValidationError
+          id={errorId}
+          role="alert"
+          prefix={label}
+          field={name}
+          errors={state.errors}
+          className="form-error"
+        />
+      ),
+    };
+  };
+  const nameField = required("name", "Name");
+  const emailField = required("email", "Email");
+  const messageField = required("message", "Message");
   const serviceTitle = defaultService
     ? getServiceMeta(defaultService)?.title
     : undefined;
@@ -61,7 +93,7 @@ export default function ContactForm({
           can.
         </p>
         <p>
-          In the meantime, feel free to call or text {FIRST_NAME} on{" "}
+          In the meantime, feel free to call or text {FOUNDER.firstName} on{" "}
           <a href={telHref()}>{SITE.phone}</a>.
         </p>
       </div>
@@ -73,40 +105,18 @@ export default function ContactForm({
       {context && <input type="hidden" name="context" value={context} />}
       <div className="form-row">
         <div className="form-group">
-          <label htmlFor={`${id}-name`}>
-            Name <span aria-hidden="true">*</span>
-          </label>
-          <input
-            id={`${id}-name`}
-            type="text"
-            name="name"
-            placeholder="Your name"
-            required
-          />
-          <ValidationError
-            prefix="Name"
-            field="name"
-            errors={state.errors}
-            className="form-error"
-          />
+          {nameField.label}
+          <input {...nameField.field} type="text" placeholder="Your name" />
+          {nameField.error}
         </div>
         <div className="form-group">
-          <label htmlFor={`${id}-email`}>
-            Email <span aria-hidden="true">*</span>
-          </label>
+          {emailField.label}
           <input
-            id={`${id}-email`}
+            {...emailField.field}
             type="email"
-            name="email"
             placeholder="you@example.com"
-            required
           />
-          <ValidationError
-            prefix="Email"
-            field="email"
-            errors={state.errors}
-            className="form-error"
-          />
+          {emailField.error}
         </div>
       </div>
 
@@ -146,22 +156,13 @@ export default function ContactForm({
       )}
 
       <div className="form-group">
-        <label htmlFor={`${id}-message`}>
-          Message <span aria-hidden="true">*</span>
-        </label>
+        {messageField.label}
         <textarea
-          id={`${id}-message`}
-          name="message"
+          {...messageField.field}
           placeholder="Tell us about your project or what you're looking to achieve..."
-          required
           rows={6}
         />
-        <ValidationError
-          prefix="Message"
-          field="message"
-          errors={state.errors}
-          className="form-error"
-        />
+        {messageField.error}
       </div>
 
       {/* Errors that aren't about one field (network, server, spam check) */}
@@ -174,7 +175,7 @@ export default function ContactForm({
       </button>
 
       <p className="form-note">
-        No spam, no mailing lists — just a reply from {FIRST_NAME}.
+        No spam, no mailing lists — just a reply from {FOUNDER.firstName}.
       </p>
     </form>
   );

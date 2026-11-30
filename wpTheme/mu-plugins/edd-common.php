@@ -109,12 +109,14 @@ final class EDD_Common {
 		return wp_remote_post(
 			$url,
 			array(
-				'timeout' => $timeout,
-				'headers' => array(
+				'timeout'     => $timeout,
+				// Never follow a redirect: it would carry the secret to another URL
+				'redirection' => 0,
+				'headers'     => array(
 					'Content-Type'  => 'application/json',
 					'Authorization' => 'Bearer ' . $secret,
 				),
-				'body'    => wp_json_encode( $body ),
+				'body'        => wp_json_encode( $body ),
 			)
 		);
 	}

@@ -360,8 +360,6 @@
   display: flex;
   gap: 4vw;
   padding: 0 var(--edd-gutter);
-  margin: 0;
-  list-style: none;
   will-change: transform;
 }
 .dive-pan {
@@ -420,12 +418,17 @@
 }
 
 /* Latest from the blog */
-.dive-latest {
-  padding: 10vh var(--edd-gutter) 12vh;
+/* Heading column beside a wider content column; shared with the home
+   testimonials (testimonials.css) */
+.dive-latest,
+.home-testimonials {
   display: grid;
   grid-template-columns: minmax(260px, 0.8fr) 1.6fr;
   gap: clamp(30px, 6vw, 100px);
   align-items: start;
+}
+.dive-latest {
+  padding: 10vh var(--edd-gutter) 12vh;
   border-top: 1px solid var(--edd-line);
 }
 .dive-latest__title {
@@ -498,9 +501,7 @@
   color: var(--color-accent);
 }
 .dive-latest__more {
-  list-style: none;
   margin: 18px 0 0;
-  padding: 0;
 }
 .dive-latest__more a {
   display: grid;
@@ -654,7 +655,8 @@
 }
 
 @media (width < 1024px) {
-  .dive-latest {
+  .dive-latest,
+  .home-testimonials {
     grid-template-columns: 1fr;
   }
   .dive-outro__grid {

@@ -28,6 +28,7 @@ export const SITE = {
   city: "Auckland",
   region: "Auckland",
   country: "NZ",
+  countryName: "New Zealand",
   social: {
     linkedin: "https://www.linkedin.com/company/every-day-digital/",
     facebook: "https://www.facebook.com/everydaydigitalnz",
@@ -38,6 +39,8 @@ const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/sam-muir-a6b54164/";
 
 export const FOUNDER = {
   name: "Sam Muir",
+  /** How he signs off. */
+  firstName: "Sam",
   initials: "SM",
   jobTitle: "Founder & Director",
   /** The page about the founder, used as his profile URL in schema. */

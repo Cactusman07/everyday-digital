@@ -6,10 +6,6 @@
 /* Home variant: sticky heading, full quotes with a clear header each */
 .home-testimonials {
   padding: 16vh var(--edd-gutter) 10vh;
-  display: grid;
-  grid-template-columns: minmax(260px, 0.8fr) 1.6fr;
-  gap: clamp(30px, 6vw, 100px);
-  align-items: start;
 }
 .home-testimonials__head {
   position: sticky;
@@ -40,9 +36,6 @@
   gap: clamp(28px, 5vh, 56px);
 }
 @media (width < 1024px) {
-  .home-testimonials {
-    grid-template-columns: 1fr;
-  }
   .home-testimonials__head {
     position: static;
   }

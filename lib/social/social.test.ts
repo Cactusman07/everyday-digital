@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { captionLead, fallbackCaptions, parseCaptions } from "./captions";
 import { toLinkedInCommentary } from "./channels";
 import { parseSharePayload } from "./types";
+import { absoluteUrl } from "../site";
 
 const valid = {
   type: "post",
@@ -20,6 +21,16 @@ describe("parseSharePayload", () => {
     expect(parseSharePayload({ ...valid, type: "Projects" }).type).toBe(
       "project",
     );
+  });
+
+  it("only ever links to this site, and caps the prompt fields", () => {
+    const parsed = parseSharePayload({
+      ...valid,
+      url: "https://evil.example/blog/new-article",
+      text: "x".repeat(10_000),
+    });
+    expect(parsed.url).toBe(absoluteUrl("/blog/new-article"));
+    expect(parsed.text).toHaveLength(4000);
   });
 
   it.each([

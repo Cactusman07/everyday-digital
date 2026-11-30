@@ -26,7 +26,7 @@ function PostCard({ post, big = false }: { post: WPPost; big?: boolean }) {
             alt={img.altText || post.title}
             fill
             // The big latest-post card is the page's largest image (LCP)
-            priority={big}
+            preload={big}
             sizes={
               big
                 ? "(max-width: 900px) 100vw, 60vw"

@@ -4,7 +4,7 @@
    the brand blue used throughout these files. */
 
 :root {
-  /* Brand palette (lib/brand.ts ACCENT_PALETTE); the blue is --color-accent */
+  /* Brand palette (the service colours in lib/services.ts); the blue is --color-accent */
   --edd-pink: #e34beb;
   --edd-violet: #834beb;
   --edd-indigo: #4b6ceb;

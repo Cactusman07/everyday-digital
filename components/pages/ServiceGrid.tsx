@@ -5,9 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import ServiceIcon, { hasServiceIcon } from "@/components/shared/ServiceIcon";
-import { DEFAULT_ACCENT } from "@/lib/brand";
 import { excerptOf } from "@/lib/html";
-import { getServiceMeta, sortByServiceOrder } from "@/lib/services";
+import {
+  getServiceMeta,
+  serviceColour,
+  sortByServiceOrder,
+} from "@/lib/services";
 import type { WPService } from "@/lib/wordpress";
 import { itemPath } from "@/lib/wordpress/content-types";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
@@ -23,7 +26,7 @@ export default function ServiceGrid({ services }: { services: WPService[] }) {
             <Link
               href={itemPath("service", item.slug)}
               className="edd-card svc-grid__card has-sicon"
-              style={{ "--k": meta?.colour ?? DEFAULT_ACCENT } as CSSProperties}
+              style={{ "--k": serviceColour(item.slug) } as CSSProperties}
             >
               <span className="svc-grid__n" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}

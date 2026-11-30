@@ -1,5 +1,6 @@
 // Shapes shared by the /api/social route and its helpers.
 
+import { absoluteUrl } from "../site";
 import { toContentType } from "../wordpress/content-types";
 
 /** The content types that get announced on social media. */
@@ -45,16 +46,22 @@ export function parseSharePayload(body: unknown): SharePayload {
     throw new Error("title is required");
   if (typeof b.url !== "string" || !/^https?:\/\//.test(b.url))
     throw new Error("url must be an absolute URL");
-  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  /** A string field, cut to `max` characters (they all end up in a prompt). */
+  const str = (v: unknown, max: number) =>
+    typeof v === "string" ? v.slice(0, max) : undefined;
   return {
     type,
-    title: b.title.trim(),
-    excerpt: str(b.excerpt),
-    text: str(b.text),
-    url: b.url,
-    image: str(b.image),
+    title: b.title.trim().slice(0, 300),
+    excerpt: str(b.excerpt, 1000),
+    text: str(b.text, 4000),
+    // Always a link to this site, whatever host WordPress sent
+    url: absoluteUrl(new URL(b.url).pathname),
+    image: str(b.image, 2000),
     tags: Array.isArray(b.tags)
-      ? b.tags.filter((t): t is string => typeof t === "string")
+      ? b.tags
+          .filter((t): t is string => typeof t === "string")
+          .slice(0, 20)
+          .map((t) => t.slice(0, 50))
       : undefined,
   };
 }

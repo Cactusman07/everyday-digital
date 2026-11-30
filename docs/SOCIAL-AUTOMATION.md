@@ -26,7 +26,7 @@ WordPress "Publish"  (first time only, or when a scheduled post goes live)
   `SOCIAL_MODEL` picks the model (default `claude-sonnet-5-5`, about 1–2 US
   cents a post).
 - Untick **Share on social when published** in the editor to skip an item.
-- **Share again now** in the same box re-sends an item straight away.
+- **Share again now** in the same box re-sends an item straight away. It is shown to Editors and Administrators only (the `edit_others_posts` capability), since it posts to the company accounts again.
 - Updates never re-post. Only blog posts and projects are shared.
 - **Six-month rule:** an item whose link was posted to the Facebook Page in the
   last six months isn't posted again, even with **Share again now**, and the

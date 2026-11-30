@@ -31,6 +31,7 @@ export async function GET() {
     ...introLines(),
     "",
     `The full text of every service, project and article is at ${absoluteUrl("/llms-full.txt")}.`,
+    `Every page is also available as Markdown: add .md to its URL (for example ${absoluteUrl("/about.md")}), or request the page with "Accept: text/markdown".`,
     "",
     "## Services",
     ...SERVICES.map(

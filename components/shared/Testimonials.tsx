@@ -12,6 +12,7 @@ import { accentAt } from "@/lib/brand";
 import { displayUrl } from "@/lib/site";
 import { parseTestimonial, type Testimonial } from "@/lib/testimonials";
 import type { WPTestimonial } from "@/lib/wordpress";
+import ExternalLink from "./ExternalLink";
 
 /** One quote card. Landing pages use it on its own. */
 export function TestimonialCard({
@@ -40,9 +41,7 @@ export function TestimonialCard({
             {home && t.url && (
               <>
                 {" · "}
-                <a href={t.url} target="_blank" rel="noreferrer">
-                  {displayUrl(t.url)}
-                </a>
+                <ExternalLink href={t.url}>{displayUrl(t.url)}</ExternalLink>
               </>
             )}
           </span>

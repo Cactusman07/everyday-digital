@@ -1,7 +1,7 @@
 "use client";
 
 // The hamburger button and full-screen menu. Items are the WordPress pages,
-// passed in by NavMenuLoader; `null` renders the button with no items (the
+// passed in by SiteMenu; `null` renders the button with no items (the
 // fallback while they stream in, or when WordPress is down).
 
 import { useEffect, useRef, useState } from "react";

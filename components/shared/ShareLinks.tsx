@@ -3,6 +3,7 @@
 // Share this page: LinkedIn, Facebook, or copy the link.
 
 import { useEffect, useRef, useState } from "react";
+import ExternalLink from "./ExternalLink";
 
 /** How long the button says "Link copied" before going back. */
 const COPIED_MS = 2000;
@@ -21,20 +22,14 @@ export default function ShareLinks({
   return (
     <div className="show__share">
       <span>Share</span>
-      <a
+      <ExternalLink
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${u}`}
-        target="_blank"
-        rel="noreferrer"
       >
         LinkedIn
-      </a>
-      <a
-        href={`https://www.facebook.com/sharer/sharer.php?u=${u}`}
-        target="_blank"
-        rel="noreferrer"
-      >
+      </ExternalLink>
+      <ExternalLink href={`https://www.facebook.com/sharer/sharer.php?u=${u}`}>
         Facebook
-      </a>
+      </ExternalLink>
       <button
         type="button"
         onClick={async () => {

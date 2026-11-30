@@ -9,6 +9,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasBearerSecret } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { INDEXNOW_KEY, SITE, absoluteUrl } from "@/lib/site";
 import {
   ALL_CACHE_TAGS,
@@ -73,7 +74,7 @@ async function submitToIndexNow(paths: Set<string>): Promise<number | string> {
 }
 
 export async function POST(req: NextRequest) {
-  const expected = process.env.REVALIDATE_SECRET;
+  const expected = env("REVALIDATE_SECRET");
   if (!expected) {
     return NextResponse.json(
       { ok: false, error: "REVALIDATE_SECRET is not configured" },

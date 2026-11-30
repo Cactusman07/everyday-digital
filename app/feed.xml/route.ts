@@ -3,7 +3,7 @@
 // this to pick up new content automatically.
 
 import { newestFirst, publishedAt } from "@/lib/dates";
-import { excerptText } from "@/lib/html";
+import { excerptOf } from "@/lib/html";
 import { SITE, absoluteUrl } from "@/lib/site";
 import {
   getPosts,
@@ -34,6 +34,7 @@ interface FeedItem {
   title: string;
   url: string;
   date: string;
+  /** Plain-text summary. */
   text: string;
   category: string;
   image?: string;
@@ -44,7 +45,7 @@ function toItems(type: RoutedType, items: (WPPost | WPProject)[]): FeedItem[] {
     title: i.title,
     url: absoluteUrl(itemPath(type, i.slug)),
     date: publishedAt(i),
-    text: i.excerpt || i.content,
+    text: excerptOf(i, 300),
     category: sectionOf(type).label,
     image: i.featuredImage?.node.sourceUrl,
   }));
@@ -60,7 +61,7 @@ function itemXml(i: FeedItem) {
 <guid isPermaLink="true">${i.url}</guid>
 <pubDate>${new Date(i.date).toUTCString()}</pubDate>
 <category>${i.category}</category>
-<description>${esc(excerptText(i.text, 300))}</description>${media}
+<description>${esc(i.text)}</description>${media}
 </item>`;
 }
 

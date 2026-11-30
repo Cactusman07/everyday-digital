@@ -53,7 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: lp.title,
     description: lp.description,
     path: `/lp/${lp.slug}`,
-    noindex: !lp.indexable,
+    // Ad landing pages repeat the service pages, so they stay out of search.
+    // robots.txt doesn't block /lp/, so crawlers can see this tag.
+    noindex: true,
   });
 }
 
@@ -98,7 +100,7 @@ export default async function LandingPageRoute({
             src={logo}
             alt={`${SITE.name} logo`}
             className="w-12 sm:w-14"
-            priority
+            preload
           />
         </Link>
         <a href="#enquire" className="btn btn--accent">
@@ -142,22 +144,20 @@ export default async function LandingPageRoute({
           </ul>
           {lp.fineprint && <p className="pkg__fine lp__fine">{lp.fineprint}</p>}
         </Reveal>
-        {lp.steps && (
-          <Reveal>
-            <h2 className="eyebrow">How it works</h2>
-            <ol className="lp__steps">
-              {lp.steps.map((s, i) => (
-                <li key={s.title}>
-                  <span className="lp__step-n">{i + 1}</span>
-                  <div>
-                    <b>{s.title}</b>
-                    <p>{s.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
-        )}
+        <Reveal>
+          <h2 className="eyebrow">How it works</h2>
+          <ol className="lp__steps">
+            {lp.steps.map((s, i) => (
+              <li key={s.title}>
+                <span className="lp__step-n">{i + 1}</span>
+                <div>
+                  <b>{s.title}</b>
+                  <p>{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </section>
 
       {!lp.isReview && (

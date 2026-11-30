@@ -47,6 +47,15 @@ const options: sanitizeHtml.IOptions = {
     "*": ["class"],
   },
   allowedSchemes: ["http", "https", "mailto", "tel"],
+  // A link that opens a new tab can't reach back into this page
+  transformTags: {
+    a: (tagName, attribs) => ({
+      tagName,
+      attribs: attribs.target
+        ? { ...attribs, rel: "noopener noreferrer" }
+        : attribs,
+    }),
+  },
 };
 
 export function sanitize(html: string | null | undefined): string {

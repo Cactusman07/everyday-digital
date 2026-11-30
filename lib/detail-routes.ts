@@ -38,8 +38,10 @@ interface DetailRouteOptions<T extends WPEntry> {
   /** Fetches every item of this type. */
   getAll: () => Promise<T[]>;
   /**
-   * Page metadata for one item. `path` and the default share image (the
-   * generated card at `<path>/opengraph-image`) are filled in already.
+   * Page metadata for one item. `path` and `image`, the generated card at
+   * `<path>/opengraph-image`, are filled in already. og:image is always that
+   * card (the route's opengraph-image file wins over metadata), so a different
+   * `image` here only changes the image in the page's structured data.
    */
   metadata: (
     item: T,
@@ -145,6 +147,7 @@ export const projectRoute = defineDetailRoute({
         publishedTime: gmt(project.dateGmt),
         modifiedTime: gmt(project.modifiedGmt),
         section: sectionOf("project").label,
+        tags: caseStudy && [...caseStudy.services, ...caseStudy.stack],
       },
     };
   },

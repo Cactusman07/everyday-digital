@@ -3,6 +3,7 @@
 
 import { SOCIAL_LINKS } from "@/lib/navigation";
 import { SITE } from "@/lib/site";
+import ExternalLink from "@/components/shared/ExternalLink";
 
 /** Icon outlines (24×24), keyed by SOCIAL_LINKS id. */
 const ICON_PATHS: Record<(typeof SOCIAL_LINKS)[number]["id"], string> = {
@@ -24,18 +25,16 @@ export default function SocialLinks({
   return (
     <div className={`social-links ${className} bottom-0 left-0 md:left-5 z-20`}>
       {SOCIAL_LINKS.map((i) => (
-        <a
+        <ExternalLink
           key={i.id}
           className={`social-icon ${itemClassName}`}
-          target="_blank"
-          rel="noreferrer"
           href={i.href}
           aria-label={`${SITE.name} on ${i.label}`}
         >
           <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
             <path d={ICON_PATHS[i.id]} fill="currentColor" />
           </svg>
-        </a>
+        </ExternalLink>
       ))}
     </div>
   );
