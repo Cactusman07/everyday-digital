@@ -28,3 +28,16 @@ export function onScrollFrame(frame: () => void): () => void {
 /** Limits `v` to the range [min, max]. */
 export const clamp = (v: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, v));
+
+/**
+ * How far `el` has travelled through the viewport: 0 as its top enters at
+ * the bottom, 1 as its bottom leaves at the top.
+ */
+export function throughViewport(el: Element): number {
+  const r = el.getBoundingClientRect();
+  return clamp((window.innerHeight - r.top) / (window.innerHeight + r.height));
+}
+
+/** Whether the visitor has asked for less motion. */
+export const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;

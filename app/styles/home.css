@@ -1,7 +1,7 @@
 /* Home page (app/(home)/page.tsx, components/home/HomeSections.tsx and
    Silhouettes.tsx). The hero is pinned behind the page (see layout/header.css);
    scrolling grows the title, opens a light "iris", then runs through the
-   manifesto, stacked service cards, tools marquee, price, sideways work
+   manifesto, stacked service cards, tools band, price, sideways work
    track, latest posts and FAQ, ending on a black closing section with a
    waving figure. A small climber lowers himself down a rope at the right edge.
    Scroll behaviour: components/home/HomeScrollEffects.tsx ([data-dive-*]). */
@@ -292,76 +292,6 @@
   color: #fff;
 }
 
-/* Tools marquee: logo tiles, then names, sliding opposite ways */
-.dive-mq {
-  padding: 8vh 0;
-  overflow: hidden;
-  border-top: 1px solid var(--edd-line);
-  border-bottom: 1px solid var(--edd-line);
-}
-.dive-mq__h {
-  margin: 0 0 4vh;
-  padding: 0 var(--edd-gutter);
-}
-.dive-mq__row {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  font-size: clamp(44px, 7.5vw, 120px);
-  line-height: 1.05;
-  will-change: transform;
-}
-.dive-mq__row span {
-  display: inline-flex;
-  align-items: center;
-}
-.dive-mq__row i {
-  font-style: normal;
-  font-size: 0.45em;
-  margin: 0 0.6em;
-  color: var(--color-accent);
-}
-.dive-mq__row--o {
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.7);
-}
-.dive-mq__row--o i {
-  -webkit-text-stroke: 0;
-  color: var(--edd-pink);
-}
-/* Logos are shown as their owners supply them, so they sit on white */
-.dive-mq__row--logos {
-  margin-bottom: 4vh;
-}
-.dive-mq__row .dive-mq__tile {
-  display: grid;
-  place-items: center;
-  width: clamp(170px, 19vw, 290px);
-  aspect-ratio: 2.3;
-  margin-right: clamp(14px, 2vw, 32px);
-  border-radius: 18px;
-  background: #fff;
-}
-.dive-mq__tile img {
-  width: auto;
-  height: 58%;
-}
-.dive-mq__tile.is-wordmark img {
-  width: 66%;
-  height: auto;
-}
-.dive-mq__tile.is-badge img {
-  height: 84%;
-}
-.dive-mq__note {
-  margin: 3vh 0 0;
-  padding: 0 var(--edd-gutter);
-  font-size: 13px;
-  color: var(--edd-mute);
-}
-
 /* Price and projects completed, side by side from tablet width up */
 .dive-price {
   padding: 16vh var(--edd-gutter);
@@ -372,15 +302,8 @@
   justify-content: center;
   gap: 9vh 7vw;
 }
-.dive-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 .dive-price__big {
-  font-family: var(--font-display);
   font-size: clamp(110px, 26vw, 430px);
-  line-height: 0.86;
 }
 @media (min-width: 760px) {
   .dive-price__stats {
@@ -390,11 +313,6 @@
   .dive-price__big {
     font-size: clamp(96px, 15vw, 260px);
   }
-}
-.dive-price__gst {
-  font-family: var(--font-display);
-  font-size: clamp(22px, 3vw, 44px);
-  text-transform: uppercase;
 }
 .dive-price__p {
   max-width: 46ch;
@@ -634,11 +552,12 @@
   gap: 18px;
   flex-wrap: wrap;
 }
-.dive-outro__foot a {
+/* Text links only: the social icons keep their own centred box */
+.dive-outro__foot nav a {
   display: inline-block;
   padding-block: 10px;
 }
-.dive-outro__foot a:hover {
+.dive-outro__foot nav a:hover {
   text-decoration: underline;
 }
 

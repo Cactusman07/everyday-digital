@@ -1,6 +1,7 @@
 /* Big counting numbers (components/shared/CountUp.tsx): the live number
    sits on an invisible copy of its final value, in the white-to-pink
-   gradient. Size and font come from the page's own class. */
+   gradient. StatCount adds a label above and a line below; each page sets
+   the number's size with its own class. */
 
 .count-up {
   display: grid;
@@ -14,4 +15,21 @@
 }
 .count-up__ghost {
   visibility: hidden;
+}
+
+.stat-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.stat-count__num {
+  font-family: var(--font-display);
+  line-height: 0.86;
+}
+.stat-count__sub {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 44px);
+  text-transform: uppercase;
 }

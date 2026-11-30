@@ -12,13 +12,13 @@ import {
   LatestPosts,
   Manifesto,
   Outro,
-  PlatformMarquee,
   PriceCount,
   ServiceStack,
   WorkTrack,
 } from "@/components/home/HomeSections";
 import JsonLd, { FaqJsonLd, offerCatalog } from "@/components/seo/JsonLd";
 import Testimonials from "@/components/shared/Testimonials";
+import ToolsBand from "@/components/shared/ToolsBand";
 import { FAQ } from "@/lib/faq";
 import { PRICES, dollars } from "@/lib/pricing";
 import { HOME_TITLE, pageMetadata } from "@/lib/seo";
@@ -53,7 +53,7 @@ export default async function HomePage() {
       <div className="dive-main">
         <Manifesto />
         <ServiceStack />
-        <PlatformMarquee />
+        <ToolsBand />
         <PriceCount />
         <WorkTrack />
         <LogoWall />

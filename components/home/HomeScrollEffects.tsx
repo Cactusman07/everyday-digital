@@ -2,8 +2,9 @@
 
 // Scroll effects for the Dive home page. One requestAnimationFrame loop reads
 // the scroll position and updates: the pinned hero and iris, the manifesto
-// words, the stacked service cards, the tools marquee, the price and projects
-// counters, the sideways work track, the progress bar and the rope climber. Markup lives
+// words, the stacked service cards, the sideways work track, the progress bar
+// and the rope climber. (The tools band and the counters are shared
+// components that animate themselves: ToolsBand, CountUp.) Markup lives
 // in HomeSections.tsx (server-rendered); this only animates it. With reduced motion
 // on, movement is skipped and content stays readable.
 
@@ -14,11 +15,6 @@ import { clamp, onScrollFrame } from "@/lib/scroll";
 function pin(el: Element) {
   const r = el.getBoundingClientRect();
   return clamp(-r.top / Math.max(1, r.height - window.innerHeight));
-}
-// 0 → 1 from entering the bottom of the viewport to leaving the top
-function vis(el: Element) {
-  const r = el.getBoundingClientRect();
-  return clamp((window.innerHeight - r.top) / (window.innerHeight + r.height));
 }
 
 export default function HomeScrollEffects() {
@@ -41,9 +37,6 @@ export default function HomeScrollEffects() {
     const svc = q("[data-dive-svc]");
     const svcHead = q("[data-dive-svc-head]");
     const cards = qa("[data-dive-card]");
-    const mqRows = qa("[data-dive-mq]");
-    const price = q("[data-dive-price]");
-    const counters = qa("[data-dive-count]");
     const hz = q("[data-dive-hz]");
     const track = q("[data-dive-track]");
     const bar = q("[data-dive-bar]");
@@ -61,10 +54,8 @@ export default function HomeScrollEffects() {
 
     // Widths only change on resize, so measure them here rather than every frame
     let trackOverflow = 0; // how far the work track extends past the window
-    let rowWidths: number[] = []; // half the width of each marquee row (it repeats)
     const size = () => {
       if (track) trackOverflow = track.scrollWidth - window.innerWidth;
-      rowWidths = mqRows.map((r) => r.scrollWidth / 2);
       if (hz && track)
         hz.style.height = `${trackOverflow + window.innerHeight}px`;
       if (svc && svcHead)
@@ -154,37 +145,14 @@ export default function HomeScrollEffects() {
         });
       }
 
-      // 4. Platform marquee: rows slide in opposite directions with the scroll
-      if (!reduce)
-        mqRows.forEach((r, i) => {
-          const dir = Number(r.dataset.diveMq);
-          const w = rowWidths[i] || 1;
-          const x = (((y * 0.45 * dir) % w) + w) % w;
-          r.style.transform = `translateX(${-x}px)`;
-        });
-
-      // 5. Price and projects: count up as they come into view. The suffix
-      // ("+") only appears on the final number.
-      if (price) {
-        const v = reduce ? 1 : clamp((vis(price) - 0.18) / 0.3);
-        counters.forEach((c) => {
-          const { diveCount, prefix = "", suffix = "", step } = c.dataset;
-          const to = Number(diveCount);
-          const by = Number(step) || 1;
-          const n = Math.round((v * to) / by) * by;
-          const text = `${prefix}${n}${n >= to ? suffix : ""}`;
-          if (c.textContent !== text) c.textContent = text;
-        });
-      }
-
-      // 6. Work: vertical scroll moves the track sideways
+      // 4. Work: vertical scroll moves the track sideways
       if (hz && track) {
         const h = pin(hz);
         track.style.transform = `translateX(${-h * trackOverflow}px)`;
         if (bar) bar.style.width = `${h * 100}%`;
       }
 
-      // 7. Climber: drops in once you start scrolling, then lowers himself
+      // 5. Climber: drops in once you start scrolling, then lowers himself
       // down the rope with the page. Hands it over to the waving figure
       // when the closing section arrives.
       if (climber && fig && rope) {

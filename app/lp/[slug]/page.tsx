@@ -10,10 +10,11 @@ import { notFound } from "next/navigation";
 import { LandingOfferJsonLd } from "@/components/seo/JsonLd";
 import CaseStudyCards from "@/components/shared/CaseStudyCards";
 import ContactForm from "@/components/shared/ContactForm";
-import CountUp from "@/components/shared/CountUp";
 import FaqList from "@/components/shared/FaqList";
 import Reveal from "@/components/shared/Reveal";
+import StatCount from "@/components/shared/StatCount";
 import { TestimonialCard } from "@/components/shared/Testimonials";
+import ToolsBand from "@/components/shared/ToolsBand";
 import { accentAt } from "@/lib/brand";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { LANDING_PAGES, getLandingPage, type LandingPage } from "@/lib/landing";
@@ -179,16 +180,17 @@ export default async function LandingPageRoute({
       )}
 
       {/* Full width: counts up to 99+ when it scrolls into view */}
-      <section className="lp-count" aria-labelledby="count-h">
-        <h2 id="count-h" className="eyebrow">
-          Projects completed
-        </h2>
-        <p className="sr-only">{PROJECTS_COMPLETED}+, and counting</p>
-        <CountUp to={PROJECTS_COMPLETED} suffix="+" className="lp-count__num" />
-        <p className="lp-count__sub" aria-hidden="true">
-          And counting
-        </p>
+      <section className="lp-count">
+        <StatCount
+          label="Projects completed"
+          to={PROJECTS_COMPLETED}
+          suffix="+"
+          sub="And counting"
+          spoken={`${PROJECTS_COMPLETED}+, and counting`}
+          numClassName="lp-count__num"
+        />
       </section>
+      <ToolsBand />
 
       <section className="home-section home-section--tight home-wrap home-wrap--narrow">
         <h2 className="eyebrow">Questions</h2>

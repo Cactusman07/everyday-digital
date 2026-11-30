@@ -5,6 +5,8 @@
 /* Also used on section headings (h2), so it sets its own font */
 .eyebrow {
   font-family: inherit;
+  /* Headings get a coloured text shadow (base.css); labels don't */
+  text-shadow: none;
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;

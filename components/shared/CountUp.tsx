@@ -4,16 +4,33 @@
 // is rendered on the server and kept in an invisible copy underneath, so the
 // box doesn't change width while it counts and readers without JavaScript see
 // the real number. It's hidden from screen readers, so put the value in text
-// nearby. The suffix ("+") only appears on the final number.
+// nearby (StatCount does). The suffix ("+") only appears on the final number.
+// With reduced motion on, it just shows the final number.
 //
-//   trigger "view":   counts up by itself, once, when it scrolls into view
-//                     (landing pages).
-//   trigger "scroll": the home page's scroll effects drive it through its
-//                     data attributes (HomeScrollEffects).
+//   trigger "view":   counts up once, over a second and a half, when it
+//                     scrolls into view.
+//   trigger "scroll": follows the scroll position, counting up as it moves
+//                     up the screen and back down if you scroll back.
 
 import { useEffect, useRef } from "react";
+import {
+  clamp,
+  onScrollFrame,
+  prefersReducedMotion,
+  throughViewport,
+} from "@/lib/scroll";
 
 const DURATION_MS = 1600;
+
+export interface CountUpProps {
+  to: number;
+  prefix?: string;
+  suffix?: string;
+  /** Counts in steps of this size, e.g. 10 for a price. */
+  step?: number;
+  trigger?: "view" | "scroll";
+  className?: string;
+}
 
 export default function CountUp({
   to,
@@ -22,25 +39,30 @@ export default function CountUp({
   step = 1,
   trigger = "view",
   className = "",
-}: {
-  to: number;
-  prefix?: string;
-  suffix?: string;
-  /** Counts in steps of this size, e.g. 10 for a price. */
-  step?: number;
-  trigger?: "view" | "scroll";
-  className?: string;
-}) {
+}: CountUpProps) {
   const live = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = live.current;
-    if (trigger !== "view" || !el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || prefersReducedMotion()) return;
 
-    const show = (n: number) => {
-      el.textContent = `${prefix}${n}${n >= to ? suffix : ""}`;
+    const show = (share: number) => {
+      const n = Math.round((share * to) / step) * step;
+      const text = `${prefix}${n}${n >= to ? suffix : ""}`;
+      if (el.textContent !== text) el.textContent = text;
     };
+    const showFinal = () => show(1);
+
+    if (trigger === "scroll") {
+      const stop = onScrollFrame(() =>
+        show(clamp((throughViewport(el) - 0.18) / 0.3)),
+      );
+      return () => {
+        stop();
+        showFinal();
+      };
+    }
+
     let raf = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -49,8 +71,7 @@ export default function CountUp({
         const start = performance.now();
         const tick = (now: number) => {
           const p = Math.min(1, (now - start) / DURATION_MS);
-          const eased = 1 - (1 - p) ** 3;
-          show(Math.round((eased * to) / step) * step);
+          show(1 - (1 - p) ** 3);
           if (p < 1) raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
@@ -62,26 +83,15 @@ export default function CountUp({
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
-      el.textContent = `${prefix}${to}${suffix}`;
+      showFinal();
     };
   }, [to, prefix, suffix, step, trigger]);
 
   const final = `${prefix}${to}${suffix}`;
-  const driven =
-    trigger === "scroll"
-      ? {
-          "data-dive-count": to,
-          "data-prefix": prefix,
-          "data-suffix": suffix,
-          "data-step": step,
-        }
-      : {};
   return (
     <div className={`count-up ${className}`.trim()} aria-hidden="true">
       <span className="count-up__ghost">{final}</span>
-      <span ref={live} {...driven}>
-        {final}
-      </span>
+      <span ref={live}>{final}</span>
     </div>
   );
 }

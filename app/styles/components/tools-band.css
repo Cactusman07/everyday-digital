@@ -1,0 +1,75 @@
+/* "What we build with" (components/shared/ToolsBand.tsx): a row of logo
+   tiles and a row of outlined names, sliding opposite ways with the scroll.
+   Logos are shown as their owners supply them, so they sit on white. */
+
+.tools-band {
+  padding: 8vh 0;
+  overflow: hidden;
+  border-top: 1px solid var(--edd-line);
+  border-bottom: 1px solid var(--edd-line);
+}
+.tools-band__h {
+  margin: 0 0 4vh;
+  padding: 0 var(--edd-gutter);
+}
+.tools-band__row {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+.tools-band__row--logos {
+  margin-bottom: 4vh;
+}
+/* A fixed height and flex, not aspect-ratio or grid: the logos' percentage
+   heights need a definite height to resolve against, or they show at their
+   own size */
+.tools-band__tile {
+  --tile-w: clamp(170px, 19vw, 290px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tile-w);
+  height: calc(var(--tile-w) / 2.3);
+  margin-right: clamp(14px, 2vw, 32px);
+  border-radius: 18px;
+  background: #fff;
+}
+.tools-band__tile img {
+  width: auto;
+  height: 58%;
+}
+.tools-band__tile.is-wordmark img {
+  width: 66%;
+  height: auto;
+}
+.tools-band__tile.is-badge img {
+  height: 84%;
+}
+.tools-band__row--names {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-size: clamp(44px, 7.5vw, 120px);
+  line-height: 1.05;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.7);
+}
+.tools-band__row--names span {
+  display: inline-flex;
+  align-items: center;
+}
+.tools-band__row--names i {
+  font-style: normal;
+  font-size: 0.45em;
+  margin: 0 0.6em;
+  -webkit-text-stroke: 0;
+  color: var(--edd-pink);
+}
+.tools-band__note {
+  margin: 3vh 0 0;
+  padding: 0 var(--edd-gutter);
+  font-size: 13px;
+  color: var(--edd-mute);
+}

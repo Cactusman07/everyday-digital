@@ -16,13 +16,13 @@ import { FOOTER_LINKS } from "@/lib/navigation";
 import { PRICES, PRICE_COPY, dollars } from "@/lib/pricing";
 import { SERVICES } from "@/lib/services";
 import { SITE, copyright } from "@/lib/site";
-import { PROJECTS_COMPLETED, TOOL_LOGOS, TOOL_NAMES } from "@/lib/tools";
+import { PROJECTS_COMPLETED } from "@/lib/tools";
 import type { WPPost } from "@/lib/wordpress";
 import { Climber, Waver } from "./Silhouettes";
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
 import BookingLink from "@/components/shared/BookingLink";
-import CountUp from "@/components/shared/CountUp";
+import StatCount from "@/components/shared/StatCount";
 
 const MANIFESTO =
   "We design, build and host websites and online stores, then automate the busywork behind them. WordPress and Shopify specialists. Fixed prices, agreed before we start.";
@@ -141,93 +141,29 @@ export function ServiceStack() {
   );
 }
 
-/**
- * "What we build with": a row of logo tiles and a row of names, sliding in
- * opposite directions as the page scrolls (HomeScrollEffects). Each row holds
- * its set twice so the loop is seamless. lib/tools.ts says which brands
- * get a logo and why.
- */
-export function PlatformMarquee() {
-  const logos = (k: string) =>
-    [...TOOL_LOGOS, ...TOOL_LOGOS, ...TOOL_LOGOS, ...TOOL_LOGOS].map((l, i) => (
-      <span key={`${k}${i}`} className={`dive-mq__tile is-${l.shape}`}>
-        <Image
-          src={l.src}
-          alt={`${l.name} logo`}
-          width={l.width}
-          height={l.height}
-          sizes="240px"
-          unoptimized={l.src.endsWith(".svg")}
-        />
-      </span>
-    ));
-  const names = (k: string) =>
-    [...TOOL_NAMES, ...TOOL_NAMES].map((p, i) => (
-      <span key={`${k}${i}`}>
-        {p}
-        <i>✳</i>
-      </span>
-    ));
-  return (
-    <section className="dive-mq" aria-labelledby="tools-h">
-      <h2 id="tools-h" className="eyebrow dive-mq__h">
-        What we build with
-      </h2>
-      <p className="sr-only">
-        {[...TOOL_LOGOS.map((l) => l.name), ...TOOL_NAMES].join(", ")}.
-      </p>
-      <div
-        className="dive-mq__row dive-mq__row--logos"
-        data-dive-mq="1"
-        aria-hidden="true"
-      >
-        {logos("a")}
-      </div>
-      <div
-        className="dive-mq__row dive-mq__row--o"
-        data-dive-mq="-1"
-        aria-hidden="true"
-      >
-        {names("b")}
-      </div>
-      <p className="dive-mq__note">Names and logos belong to their owners.</p>
-    </section>
-  );
-}
-
 export function PriceCount() {
   return (
-    <section className="dive-price" data-dive-price id="pricing">
+    <section className="dive-price" id="pricing">
       <div className="dive-price__stats">
-        <div className="dive-stat">
-          <p className="eyebrow">A simple WordPress website starts at</p>
-          {/* The numbers count up on scroll, so screen readers get the real
-              values from the hidden text instead */}
-          <p className="sr-only">{dollars(PRICES.website)} plus GST</p>
-          <CountUp
-            to={PRICES.website}
-            prefix="$"
-            step={10}
-            trigger="scroll"
-            className="dive-price__big"
-          />
-          <div className="dive-price__gst" aria-hidden="true">
-            + GST
-          </div>
-        </div>
-        <div className="dive-stat">
-          <p className="eyebrow">Projects completed</p>
-          <p className="sr-only">{PROJECTS_COMPLETED}+, and counting</p>
-          <CountUp
-            to={PROJECTS_COMPLETED}
-            suffix="+"
-            trigger="scroll"
-            className="dive-price__big"
-          />
-          <div className="dive-price__gst" aria-hidden="true">
-            And counting
-          </div>
-        </div>
+        <StatCount
+          label="A simple WordPress website starts at"
+          to={PRICES.website}
+          prefix="$"
+          step={10}
+          sub="+ GST"
+          spoken={`${dollars(PRICES.website)} plus GST`}
+          trigger="scroll"
+          numClassName="dive-price__big"
+        />
+        <StatCount
+          label="Projects completed"
+          to={PROJECTS_COMPLETED}
+          suffix="+"
+          sub="And counting"
+          spoken={`${PROJECTS_COMPLETED}+, and counting`}
+          trigger="scroll"
+          numClassName="dive-price__big"
+        />
       </div>
       <p className="dive-price__p">
         {PRICE_COPY.website} {PRICE_COPY.quoted}
