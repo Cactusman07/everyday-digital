@@ -49,6 +49,7 @@ export function DiveIntro() {
             We keep
             <br />
             you running.
+            <span className="dive-iris__sig">Every Day.</span>
           </p>
         </div>
       </div>

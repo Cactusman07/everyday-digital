@@ -37,9 +37,12 @@
   opacity: 0;
 }
 
+/* Level with the gradient layers and after them in the page, so it stays in
+   view as they cross-fade; the header and page content still sit on top */
 #svgNZ {
   position: fixed;
-  z-index: 0;
+  z-index: 10;
+  pointer-events: none;
   right: -40px;
   height: 60%;
   bottom: 30px;

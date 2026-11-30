@@ -74,6 +74,15 @@
   opacity: 0.75;
   white-space: nowrap;
 }
+/* Phones: the hero buttons are fixed to the bottom of the visible screen, so
+   sit above them. 100lvh - 100svh is the height of Safari's toolbar, which
+   the full-height stage extends under. */
+@media (width < 768px) {
+  .dive-intro__hint {
+    bottom: 136px;
+    bottom: calc(100lvh - 100svh + 136px);
+  }
+}
 .dive-iris {
   position: absolute;
   inset: 0;
@@ -92,6 +101,15 @@
   line-height: 0.9;
   text-align: center;
   margin: 0;
+}
+/* "Every Day." in the script, like the other headline pairs */
+.dive-iris__sig {
+  display: block;
+  margin-top: 0.12em;
+  font-family: var(--font-script);
+  text-transform: none;
+  font-size: 1.2em;
+  line-height: 1.1;
 }
 
 .dive-main {
