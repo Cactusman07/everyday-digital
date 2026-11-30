@@ -166,9 +166,9 @@ export const LANDING_PAGES: LandingPage[] = [
   {
     slug: "online-store",
     eyebrow: "Online store · Shopify or WooCommerce",
-    title: "An online store, set up properly, at a fixed price",
+    title: "An online store, set up correctly first time, at a fixed price",
     description:
-      "Shopify or WooCommerce, with payments, freight, GST and Google Shopping sorted, and connected to the systems you already use. We run an online store ourselves.",
+      "Shopify or WooCommerce, set up correctly first time, optimised and monitored regularly, connected to your systems, and automated and integrated where possible. We run an online store ourselves.",
     proof: [
       { value: "2", label: "platforms we specialise in" },
       {

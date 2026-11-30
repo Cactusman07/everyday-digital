@@ -39,7 +39,7 @@ export const SERVICES = [
     word: "Innovation",
     colour: "#9deb4b",
     summary:
-      "Online stores set up properly, with payments, freight, GST and Google Shopping, and connected to the systems you already use.",
+      "Online stores set up correctly first time, optimised and monitored regularly, connected to your systems, and automated and integrated where possible.",
     tags: ["Shopify", "WooCommerce", "POS sync"],
   },
   {
