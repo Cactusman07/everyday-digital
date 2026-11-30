@@ -10,7 +10,6 @@ export default function StatCount({
   sub,
   spoken,
   numClassName = "",
-  className = "",
   ...count
 }: Omit<CountUpProps, "className"> & {
   label: string;
@@ -19,10 +18,9 @@ export default function StatCount({
   /** What a screen reader says for the number and line, e.g. "99+, and counting". */
   spoken: string;
   numClassName?: string;
-  className?: string;
 }) {
   return (
-    <div className={`stat-count ${className}`.trim()}>
+    <div className="stat-count">
       <p className="eyebrow">{label}</p>
       <p className="sr-only">{spoken}</p>
       <CountUp {...count} className={`stat-count__num ${numClassName}`} />

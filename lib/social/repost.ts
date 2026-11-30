@@ -4,6 +4,7 @@
 // posts are the record, so nothing else has to be stored.
 
 import { env } from "../env";
+import { REQUEST_TIMEOUT_MS, graphUrl } from "./channels";
 import { type ChannelResult } from "./types";
 
 /** How long before the same link can be posted again. */
@@ -11,9 +12,6 @@ export const REPOST_AFTER_MONTHS = 6;
 
 /** How many pages of the Page's posts to read (100 each). */
 const MAX_PAGES = 5;
-
-const graphUrl = () =>
-  `https://graph.facebook.com/${env("META_GRAPH_VERSION") ?? "v23.0"}`;
 
 /**
  * A link reduced for comparing: host and path, without the scheme, "www.",
@@ -88,7 +86,7 @@ export async function lastPosted(
 
   for (let pages = 0; next && pages < MAX_PAGES; pages++) {
     const res: Response = await fetch(next, {
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     const j = (await res.json()) as {
       data?: PagePost[];
@@ -102,7 +100,10 @@ export async function lastPosted(
       postLinks(post).some((l) => linkKey(l) === key),
     );
     if (match) return new Date(match.created_time);
-    next = j.paging?.next;
+    // The next page's URL carries the token, so only follow it to the Graph API
+    next = j.paging?.next?.startsWith(`${graphUrl()}/`)
+      ? j.paging.next
+      : undefined;
   }
   return undefined;
 }

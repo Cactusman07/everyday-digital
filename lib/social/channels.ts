@@ -6,13 +6,13 @@ import { isCmsMediaUrl } from "../wordpress/images";
 import { env } from "../env";
 import { type ChannelResult, type SharePayload } from "./types";
 
-const graphUrl = () =>
+export const graphUrl = () =>
   `https://graph.facebook.com/${env("META_GRAPH_VERSION") ?? "v23.0"}`;
 
 const NOT_SET_UP: ChannelResult = { ok: false, skipped: "not set up" };
 
 /** Each API call gets this long before it's abandoned (the route has 60s in all). */
-const REQUEST_TIMEOUT_MS = 15_000;
+export const REQUEST_TIMEOUT_MS = 15_000;
 
 /** Instagram image processing: poll every 2s, for up to 20s. */
 const IG_POLL_MS = 2000;

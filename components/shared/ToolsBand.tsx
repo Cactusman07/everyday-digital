@@ -14,7 +14,7 @@ import { TOOL_LOGOS, TOOL_NAMES } from "@/lib/tools";
 /** How far the rows move for each pixel scrolled. */
 const SPEED = 0.45;
 
-export default function ToolsBand({ className = "" }: { className?: string }) {
+export default function ToolsBand() {
   const headingId = useId();
   const logoRow = useRef<HTMLDivElement>(null);
   const nameRow = useRef<HTMLDivElement>(null);
@@ -53,10 +53,7 @@ export default function ToolsBand({ className = "" }: { className?: string }) {
   const logos = [...TOOL_LOGOS, ...TOOL_LOGOS, ...TOOL_LOGOS, ...TOOL_LOGOS];
   const names = [...TOOL_NAMES, ...TOOL_NAMES];
   return (
-    <section
-      className={`tools-band ${className}`.trim()}
-      aria-labelledby={headingId}
-    >
+    <section className="tools-band" aria-labelledby={headingId}>
       <h2 id={headingId} className="eyebrow tools-band__h">
         What we build with
       </h2>

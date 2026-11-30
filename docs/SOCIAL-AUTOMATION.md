@@ -132,6 +132,7 @@ Suite for those, and let this pipeline handle new content only.
 ## Troubleshooting
 
 - WordPress box says "EDD_SOCIAL_URL / EDD_SOCIAL_SECRET not set": wp-config constants missing.
+- WordPress box shows a 3xx status: `EDD_SOCIAL_URL` redirects. Use the exact final URL; WordPress doesn't follow redirects with the secret.
 - `SOCIAL_WEBHOOK_SECRET is not configured` (HTTP 500): the secret isn't set in Vercel, so the route refuses every request.
 - `Unauthorized` (HTTP 401): the two secrets don't match.
 - `The site returned HTTP …`: the route didn't answer with its own JSON (a timeout or an error page from Vercel). Check the function logs.

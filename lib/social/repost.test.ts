@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { graphUrl } from "./channels";
 import { addMonths, lastPosted, linkKey, repostBlock } from "./repost";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -60,18 +61,25 @@ describe("lastPosted", () => {
     expect(String(fetchSpy.mock.calls[0][0])).toContain(`since=${since}`);
   });
 
-  it("follows the next page", async () => {
+  it("follows the next page, but only on the Graph API", async () => {
+    const next = `${graphUrl()}/page/posts?after=abc`;
     fetchSpy
-      .mockResolvedValueOnce(
-        Response.json({ data: [], paging: { next: "https://graph/next" } }),
-      )
+      .mockResolvedValueOnce(Response.json({ data: [], paging: { next } }))
       .mockResolvedValueOnce(
         Response.json({
           data: [{ created_time: "2026-09-01T00:00:00+0000", message: URL_ }],
         }),
       );
     expect(await lastPosted(URL_, NOW)).toBeInstanceOf(Date);
-    expect(String(fetchSpy.mock.calls[1][0])).toBe("https://graph/next");
+    expect(String(fetchSpy.mock.calls[1][0])).toBe(next);
+
+    // The next URL carries the token, so another host is never fetched
+    fetchSpy.mockReset();
+    fetchSpy.mockResolvedValueOnce(
+      Response.json({ data: [], paging: { next: "https://evil.example/x" } }),
+    );
+    expect(await lastPosted(URL_, NOW)).toBeUndefined();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it("returns undefined when it wasn't posted, or Facebook isn't set up", async () => {

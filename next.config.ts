@@ -7,23 +7,28 @@ import { CMS_MEDIA_ORIGINS, CMS_UPLOADS_PATH } from "./lib/wordpress/images";
  * possible and Next.js's inline scripts need 'unsafe-inline'; the policy still
  * limits where everything else may load from, post to or be framed by.
  * Vercel Analytics and Speed Insights are served from this origin, WordPress
- * images in post HTML come from the CMS, and the contact form posts to
- * Formspree. Preview deployments get no policy, so the Vercel toolbar works.
+ * images in post HTML come from the CMS, the contact form posts to Formspree,
+ * and Google Analytics (production only, app/layout.tsx) loads from Google
+ * Tag Manager and reports to Google Analytics. Preview deployments get no
+ * policy, so the Vercel toolbar works.
  */
+const GOOGLE_ANALYTICS =
+  "https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com";
 const isDev = process.env.NODE_ENV === "development";
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Development also needs eval (React's debugging) and the Analytics debug script
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://*.googletagmanager.com${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${CMS_MEDIA_ORIGINS.map((o) => `${o.protocol}://${o.hostname}${o.port && `:${o.port}`}`).join(" ")}`,
+  `img-src 'self' data: blob: ${GOOGLE_ANALYTICS} ${CMS_MEDIA_ORIGINS.map((o) => `${o.protocol}://${o.hostname}${o.port && `:${o.port}`}`).join(" ")}`,
   "font-src 'self'",
-  "connect-src 'self' https://formspree.io",
+  `connect-src 'self' https://formspree.io ${GOOGLE_ANALYTICS}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
-  "upgrade-insecure-requests",
+  // Not in development, so the site can be tested over http on a LAN address
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 // Security headers for every response.
@@ -36,7 +41,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()",
+    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
   },
   { key: "Strict-Transport-Security", value: "max-age=63072000" },
 ];

@@ -53,7 +53,7 @@
 @import "./styles/components/social-links.css";
 @import "./styles/components/off-the-clock.css";
 
-/* Motion between pages, and the magnetic pull on buttons */
+/* Motion between pages (the magnetic buttons are components/layout/MagneticButtons.tsx) */
 @import "./styles/layout/page-transitions.css";
 
 /* Theme tokens for Tailwind utilities: each --color-* becomes bg-*, text-*,

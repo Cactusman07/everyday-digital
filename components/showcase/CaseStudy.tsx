@@ -153,7 +153,7 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
 
         {quote && (
           <Reveal>
-            <PullQuote testimonial={quote} full className="case__quote" />
+            <PullQuote testimonial={quote} className="case__quote" />
           </Reveal>
         )}
 

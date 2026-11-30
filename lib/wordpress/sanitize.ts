@@ -47,14 +47,15 @@ const options: sanitizeHtml.IOptions = {
     "*": ["class"],
   },
   allowedSchemes: ["http", "https", "mailto", "tel"],
-  // A link that opens a new tab can't reach back into this page
+  // A link that opens a new tab can't reach back into this page. Its own
+  // rel values (nofollow, sponsored, ugc) are kept.
   transformTags: {
-    a: (tagName, attribs) => ({
-      tagName,
-      attribs: attribs.target
-        ? { ...attribs, rel: "noopener noreferrer" }
-        : attribs,
-    }),
+    a: (tagName, attribs) => {
+      if (!attribs.target) return { tagName, attribs };
+      const rel = new Set((attribs.rel ?? "").split(/\s+/).filter(Boolean));
+      rel.add("noopener").add("noreferrer");
+      return { tagName, attribs: { ...attribs, rel: [...rel].join(" ") } };
+    },
   },
 };
 

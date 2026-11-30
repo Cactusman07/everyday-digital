@@ -67,8 +67,6 @@
 /* Family: house rules, ticked */
 .otc__rules {
   margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
   display: grid;
   gap: 8px;
 }
@@ -135,8 +133,6 @@
   flex-wrap: wrap;
   gap: 6px;
   margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
 }
 .otc__tags li {
   padding: 4px 10px;

@@ -96,7 +96,7 @@ app/                       Routes (Next.js App Router)
   globals.css              Tailwind entry point; imports app/styles/ in cascade order
   styles/                  Site CSS: tokens, base, layout/, components/ and per-page files
 components/
-  layout/                  Header, hero, menu, footer, loading screen
+  layout/                  Header, hero, menu, footer, loading screen, page transitions, magnetic buttons
   home/                    Home page sections and their scroll effects
   pages/                   WordPress page layout, its lists (services, projects, posts, team) and the About page sections
   showcase/                Blog post, project, service and case-study pages
@@ -107,11 +107,11 @@ lib/
   detail-routes.ts         Shared logic for the blog, project and service routes
   site.ts                  Business identity and contact details
   pricing.ts               The published prices, and every sentence that quotes them
-  services.ts, case-studies.ts, faq.ts, pages.ts, landing.ts, navigation.ts
+  services.ts, case-studies.ts, clients.ts, tools.ts, faq.ts, pages.ts, landing.ts, navigation.ts
   seo.ts, og.tsx, llms.ts  Page metadata, share images, llms.txt sections
   html.ts, dates.ts, testimonials.ts, brand.ts, scroll.ts, auth.ts, env.ts
   social/                  Captions and channel posting for /api/social
-wpTheme/                   WordPress theme (post types, testimonial → project box) and mu-plugins (common, revalidate, social)
+wpTheme/                   WordPress theme (post types, testimonial → project box) and mu-plugins (common, revalidate, social, review request)
 e2e/                       Playwright smoke tests and the mock WordPress fixture
 scripts/                   Screenshot capture, PHP lint, mock WordPress for e2e
 docs/                      Deployment, social automation, SEO audit, marketing plan

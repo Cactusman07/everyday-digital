@@ -16,9 +16,7 @@
   color: var(--edd-mute);
 }
 .logo-wall__list {
-  list-style: none;
   margin: clamp(36px, 6vh, 64px) auto 0;
-  padding: 0;
   max-width: var(--edd-maxw);
   display: flex;
   flex-wrap: wrap;

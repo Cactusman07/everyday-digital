@@ -94,11 +94,9 @@ export default function ServiceExamples({
                 className="work-card__link"
               >
                 {/* Case study screenshots grow into the case study's header */}
-                {c.caseStudy ? (
-                  <ShotTransition slug={c.slug}>{media}</ShotTransition>
-                ) : (
-                  media
-                )}
+                <ShotTransition slug={c.caseStudy ? c.slug : undefined}>
+                  {media}
+                </ShotTransition>
                 <div className="work-card__body">
                   <span className="work-card__sector">{c.label}</span>
                   <h3>{c.title}</h3>

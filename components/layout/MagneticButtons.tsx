@@ -13,7 +13,7 @@ import { useEffect } from "react";
 import { REDUCED_MOTION } from "@/lib/scroll";
 
 /** What pulls: buttons, the hero calls to action, and anything opted in. */
-export const MAGNETIC = ".btn, .cta, [data-magnetic]";
+const MAGNETIC = ".btn, .cta";
 /** Share of the pointer's distance from centre that the button follows. */
 const PULL = 0.3;
 /** Furthest a button moves, as a share of its height, and in px. */

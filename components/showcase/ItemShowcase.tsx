@@ -178,7 +178,11 @@ export default function ItemShowcase({
       <div
         id="content"
         className="show"
-        style={{ "--k": serviceColour(item.slug) } as CSSProperties}
+        style={
+          {
+            "--k": serviceColour(type === "service" ? item.slug : ""),
+          } as CSSProperties
+        }
       >
         <BreadcrumbJsonLd
           items={[

@@ -38,6 +38,8 @@ define( 'EDD_REVALIDATE_SECRET', 'same value as REVALIDATE_SECRET in Vercel' );
 // define( 'EDD_REVALIDATE_PREVIEW_URL', 'https://<preview-deployment>.vercel.app/api/revalidate' );
 ```
 
+Use the exact final URL: WordPress doesn't follow redirects (they would carry the secret elsewhere), so a URL that redirects (`www.`, `http://`, a trailing slash) fails with a 3xx status.
+
 5. In wp-admin, update any published project, then check Site Health (section 5).
 
 ## 3. What happens on publish
