@@ -1,14 +1,18 @@
 // Shapes shared by the /api/social route and its helpers.
 
+import { getLandingPage } from "../landing";
 import { absoluteUrl } from "../site";
 import { toContentType } from "../wordpress/content-types";
 
-/** The content types that get announced on social media. */
-type ShareableType = "post" | "project";
+/** The WordPress content types that get announced on social media. */
+export type ItemType = "post" | "project";
 
-/** What the WordPress "EDD Social Share" plugin sends. */
+/**
+ * What's shared: a blog post or project (sent by the WordPress "EDD Social
+ * Share" plugin), or a landing page (from the schedule, lib/social/schedule.ts).
+ */
 export interface SharePayload {
-  type: ShareableType;
+  type: ItemType | "landing";
   title: string;
   excerpt?: string;
   /** The item's plain text, used for facts only. */
@@ -18,11 +22,18 @@ export interface SharePayload {
   /** Featured image URL. Instagram needs a JPEG. */
   image?: string;
   tags?: string[];
+  /**
+   * Landing pages (lib/landing.ts). For a blog post or project: which page
+   * its captions link to, as a slug, "none", or "auto" (or left out) to match
+   * one from the subject (lib/social/landing-links.ts). For a landing page:
+   * its own slug.
+   */
+  landing?: string;
 }
 
 /** The channels a post goes to, in the order captions are written. */
 export const CHANNELS = ["linkedin", "facebook", "instagram"] as const;
-type Channel = (typeof CHANNELS)[number];
+export type Channel = (typeof CHANNELS)[number];
 
 /** One caption per channel. */
 export type Captions = Record<Channel, string>;
@@ -39,9 +50,14 @@ export function parseSharePayload(body: unknown): SharePayload {
   if (!body || typeof body !== "object")
     throw new Error("expected a JSON object");
   const b = body as Record<string, unknown>;
+  if (b.type === "landing") {
+    const page = getLandingPage(typeof b.landing === "string" ? b.landing : "");
+    if (!page) throw new Error("landing must be a landing page slug");
+    return landingPayload(page.slug);
+  }
   const type = toContentType(typeof b.type === "string" ? b.type : undefined);
   if (type !== "post" && type !== "project")
-    throw new Error('type must be "post" or "project"');
+    throw new Error('type must be "post", "project" or "landing"');
   if (typeof b.title !== "string" || !b.title.trim())
     throw new Error("title is required");
   if (typeof b.url !== "string" || !/^https?:\/\//.test(b.url))
@@ -63,12 +79,30 @@ export function parseSharePayload(body: unknown): SharePayload {
           .slice(0, 20)
           .map((t) => t.slice(0, 50))
       : undefined,
+    landing: str(b.landing, 50),
   };
 }
 
-/** How each shareable type is described in captions. */
+/**
+ * The payload for sharing a landing page itself.
+ *
+ * @throws If there's no landing page with that slug.
+ */
+export function landingPayload(slug: string): SharePayload {
+  const page = getLandingPage(slug);
+  if (!page) throw new Error(`no landing page "${slug}"`);
+  return {
+    type: "landing",
+    title: page.title,
+    excerpt: page.description,
+    url: absoluteUrl(`/lp/${page.slug}`),
+    landing: page.slug,
+  };
+}
+
+/** How blog posts and projects are described in captions. */
 export const SHARE_WORDING: Record<
-  ShareableType,
+  ItemType,
   { headline: string; subject: string }
 > = {
   post: { headline: "New on the blog", subject: "a new blog article" },

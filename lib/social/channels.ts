@@ -5,6 +5,7 @@ import { excerptText } from "../html";
 import { isCmsMediaUrl } from "../wordpress/images";
 import { env } from "../env";
 import { type ChannelResult, type SharePayload } from "./types";
+import { itemLink } from "./utm";
 
 export const graphUrl = () =>
   `https://graph.facebook.com/${env("META_GRAPH_VERSION") ?? "v23.0"}`;
@@ -90,7 +91,7 @@ export function checkSetUp(): Record<"instagram" | "linkedin", ChannelResult> {
   };
 }
 
-/** Posts a link post to the Facebook Page. */
+/** Posts a link post to the Facebook Page, its link tagged for Facebook. */
 export async function postFacebook(
   p: SharePayload,
   message: string,
@@ -100,7 +101,7 @@ export async function postFacebook(
   if (!page || !token) return NOT_SET_UP;
   return graphPost(
     `${page}/feed`,
-    { message, link: p.url, access_token: token },
+    { message, link: itemLink(p, "facebook"), access_token: token },
     "post failed",
   );
 }
@@ -248,7 +249,7 @@ export async function postLinkedIn(
       },
       content: {
         article: {
-          source: p.url,
+          source: itemLink(p, "linkedin"),
           title: p.title,
           description: p.excerpt && excerptText(p.excerpt, 250),
           ...(thumbnail ? { thumbnail } : {}),

@@ -61,6 +61,36 @@ describe("lastPosted", () => {
     expect(String(fetchSpy.mock.calls[0][0])).toContain(`since=${since}`);
   });
 
+  it("counts tagged links, but not the landing page line under another post", async () => {
+    const LP = "https://everydaydigital.co.nz/lp/online-store";
+    const lpLine = `${LP}?utm_source=facebook&utm_medium=social&utm_campaign=blog-x&utm_content=landing-page`;
+    fetchSpy.mockImplementation(async () =>
+      Response.json({
+        data: [
+          {
+            created_time: "2026-11-20T00:00:00+0000",
+            message: `New on the blog: X\n\n${URL_}?utm_source=facebook\n\nPlanning an online store? ${lpLine}`,
+          },
+        ],
+      }),
+    );
+    // The post's own (tagged) link counts as posted
+    expect(await lastPosted(URL_, NOW)).toBeInstanceOf(Date);
+    // The landing page under it doesn't, here or through Facebook's wrapper
+    expect(await lastPosted(LP, NOW)).toBeUndefined();
+    fetchSpy.mockImplementation(async () =>
+      Response.json({
+        data: [
+          {
+            created_time: "2026-11-20T00:00:00+0000",
+            message: `https://l.facebook.com/l.php?u=${encodeURIComponent(lpLine)}`,
+          },
+        ],
+      }),
+    );
+    expect(await lastPosted(LP, NOW)).toBeUndefined();
+  });
+
   it("follows the next page, but only on the Graph API", async () => {
     const next = `${graphUrl()}/page/posts?after=abc`;
     fetchSpy

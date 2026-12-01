@@ -29,6 +29,12 @@ export interface LandingPage {
   cta: string;
   /** Pre-selects this service in the contact form. */
   formService: ServiceSlug;
+  /**
+   * Social posting (lib/social). `post` is the caption when the page itself
+   * is shared (lib/social/schedule.ts); `cta` is the line, followed by the
+   * page's link, added to blog posts and projects on the same subject.
+   */
+  social: { post: string; cta: string };
 }
 
 const HOSTING_FAQ: FaqItem = {
@@ -106,6 +112,10 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     cta: "Start my website",
     formService: "website-design",
+    social: {
+      post: `Need a website that's easy to run? We design and build WordPress websites from ${dollars(PRICES.website)} + GST, at a fixed price agreed before we start. Mobile-first and fast, with the search basics set up and your own login to update it. It starts with a free 20-minute call.`,
+      cta: `Need a new website? Simple WordPress sites start at ${dollars(PRICES.website)} + GST:`,
+    },
   },
   {
     slug: "website-review",
@@ -157,6 +167,10 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     cta: "Book my review",
     formService: "website-reviews",
+    social: {
+      post: "Is your website bringing in the enquiries it should? Our website review checks search visibility, AI search readiness, speed, security and usability, then gives you a plain-English report with every issue in the order to fix it. Fixed price, agreed after a free chat.",
+      cta: "Want to know what's holding your website back? Get a website review:",
+    },
   },
   {
     slug: "online-store",
@@ -211,6 +225,10 @@ export const LANDING_PAGES: LandingPage[] = [
     ],
     cta: "Start my store",
     formService: "ecommerce",
+    social: {
+      post: "Thinking about selling online? We build Shopify and WooCommerce stores that are set up correctly first time, optimised and monitored regularly, connected to your systems, and automated and integrated where possible. We run an online store ourselves. Fixed price, agreed after a free chat.",
+      cta: "Planning an online store? Here's how we set them up:",
+    },
   },
 ];
 

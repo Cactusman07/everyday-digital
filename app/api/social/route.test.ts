@@ -59,6 +59,31 @@ describe("POST /api/social", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("tags links and adds the matching landing page", async () => {
+    const res = await POST(
+      req(
+        { ...post, title: "Our new Shopify store", tags: ["ECommerce"] },
+        SECRET,
+      ),
+    );
+    const json = await res.json();
+    expect(json.landing).toBe("online-store");
+    expect(json.captions.facebook).toMatch(
+      /\/blog\/new-article\?utm_source=facebook&utm_medium=social&utm_campaign=blog-new-article\n\nPlanning an online store\? .+\/lp\/online-store\?utm_source=facebook&.+&utm_content=landing-page$/,
+    );
+  });
+
+  it("shares a landing page by its slug", async () => {
+    const json = await (
+      await POST(req({ type: "landing", landing: "website-review" }, SECRET))
+    ).json();
+    expect(json.landing).toBeNull();
+    expect(json.captions.linkedin).toMatch(/^Is your website bringing in/);
+    expect(
+      (await POST(req({ type: "landing", landing: "nope" }, SECRET))).status,
+    ).toBe(400);
+  });
+
   describe("with Facebook set up", () => {
     beforeEach(() => {
       vi.stubEnv("FB_PAGE_ID", "123");

@@ -10,11 +10,65 @@ own text.
 WordPress "Publish"  (first time only, or when a scheduled post goes live)
   → EDD Social Share mu-plugin waits ~60 seconds (WP-Cron), then
   → POST https://everydaydigital.co.nz/api/social
-      { type: "post" | "project", title, excerpt, text, url, image, tags }
+      { type: "post" | "project", title, excerpt, text, url, image, tags, landing }
   → three captions (LinkedIn / Facebook / Instagram): templates, or Claude's
+  → links tagged with UTM parameters, plus the matching landing page's line
   → posts to each channel that's set up
   → result + captions saved on the WordPress item ("Share on social" box)
+
+Vercel Cron, daily at 20:00 UTC (about 9am NZ)
+  → GET /api/social/scheduled
+  → shares each landing page that's due in lib/social/schedule.ts
 ```
+
+The steps are in `lib/social/share.ts`, used by both routes.
+
+## Landing pages and UTM tags
+
+**Every link is tagged** (`lib/social/utm.ts`), so Google Analytics shows
+which channel and which post each visit came from (Reports → Acquisition →
+Traffic acquisition, with "Session campaign" or "Session manual ad content"
+as a secondary dimension):
+
+| Parameter      | Value                                                                                |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `utm_source`   | `facebook`, `linkedin` or `instagram`                                                |
+| `utm_medium`   | `social`                                                                             |
+| `utm_campaign` | what was shared: `blog-<slug>`, `project-<slug>` or `lp-<slug>`                      |
+| `utm_content`  | `landing-page` on the landing page line under a post; not set on the post's own link |
+
+Facebook's link preview card may open the page's canonical address without
+the tags (it follows the page's `og:url`). The link in the caption text keeps
+them, and untagged clicks from Facebook still show in Analytics as
+`facebook.com / referral` (Organic Social).
+
+**Blog posts and projects link to the matching landing page.** Under the
+post's own link, Facebook and LinkedIn captions get the landing page's call
+to action and its link (`social.cta` in `lib/landing.ts`), for example
+"Planning an online store? Here's how we set them up: …/lp/online-store?…".
+Instagram captions can't hold links, so they don't. Which page:
+
+- the **Landing page link** setting in the WordPress "Share on social" box:
+  a specific page, **None**, or **Automatic** (the default);
+- Automatic matches the subject from the tags, title, summary and text
+  (`lib/social/landing-links.ts`): eCommerce, WooCommerce, Shopify, stores
+  and point-of-sale point to **Online store**; WordPress, web design and
+  websites to **WordPress website**; SEO, AI search, speed and audits to
+  **Website review**. Posts that aren't clearly about one (a custom portal, a
+  game) get no line.
+
+The box shows which page was linked after each share. The landing page line
+doesn't count as a share of that page for the six-month rule.
+
+**Landing pages are shared on a schedule.** Add an entry to `SCHEDULE` in
+`lib/social/schedule.ts`, e.g. `{ landing: "website-review", on: "2027-01-14" }`,
+and push. Each page is posted with its own caption (`social.post` in
+`lib/landing.ts`) and its tagged link. The cron needs `CRON_SECRET` in Vercel
+(any long random string; Vercel sends it with each cron request). A missed
+day catches up for three days; older entries are ignored. The six-month rule
+applies, so space each page's dates at least six months apart (a test checks).
+To share one straight away instead, POST `{ "type": "landing", "landing": "<slug>" }`
+to `/api/social` with the `SOCIAL_WEBHOOK_SECRET` bearer token.
 
 - **Test mode is on until you set `SOCIAL_LIVE=1`.** Captions are written and shown
   in the WordPress box, nothing is posted. Publish a test post, read the captions,
@@ -27,7 +81,7 @@ WordPress "Publish"  (first time only, or when a scheduled post goes live)
   cents a post).
 - Untick **Share on social when published** in the editor to skip an item.
 - **Share again now** in the same box re-sends an item straight away. It is shown to Editors and Administrators only (the `edit_others_posts` capability), since it posts to the company accounts again.
-- Updates never re-post. Only blog posts and projects are shared.
+- Updates never re-post. From WordPress, only blog posts and projects are shared; landing pages go out on the schedule.
 - **Six-month rule:** an item whose link was posted to the Facebook Page in the
   last six months isn't posted again, even with **Share again now**, and the
   box says when it can be. The Page's own posts are the record (read with

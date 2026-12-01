@@ -2,11 +2,15 @@
 // headline, the item's summary and the link. Setting ANTHROPIC_API_KEY has
 // Claude write them from the item's own text instead; if that call fails or
 // is declined, the templates are used, so posting never depends on it.
+// Landing pages always use their own hand-written caption (lib/landing.ts).
+// The links are tagged and the landing page line added afterwards
+// (lib/social/landing-links.ts).
 
 import Anthropic from "@anthropic-ai/sdk";
 import { excerptText, stripHtml } from "../html";
 import { FOUNDER, SITE } from "../site";
 import { env } from "../env";
+import { landingCaptions } from "./landing-links";
 import {
   CHANNELS,
   SHARE_WORDING,
@@ -53,6 +57,7 @@ export function captionLead(p: SharePayload, max = LEAD_LENGTH): string {
  * reply is unusable.
  */
 export function fallbackCaptions(p: SharePayload): Captions {
+  if (p.type === "landing") return landingCaptions(p);
   const { headline } = SHARE_WORDING[p.type];
   const lead = captionLead(p);
   const opening = [`${headline}: ${p.title}`, lead]
@@ -65,8 +70,8 @@ export function fallbackCaptions(p: SharePayload): Captions {
   };
 }
 
-function prompt(p: SharePayload) {
-  return `Write three posts announcing ${SHARE_WORDING[p.type].subject}.
+function prompt(p: SharePayload, subject: string) {
+  return `Write three posts announcing ${subject}.
 
 Title: ${p.title}
 Summary: ${p.excerpt ?? ""}
@@ -101,7 +106,8 @@ export async function writeCaptions(
   p: SharePayload,
 ): Promise<{ captions: Captions; ai: boolean }> {
   const apiKey = env("ANTHROPIC_API_KEY");
-  if (!apiKey) return { captions: fallbackCaptions(p), ai: false };
+  if (!apiKey || p.type === "landing")
+    return { captions: fallbackCaptions(p), ai: false };
 
   try {
     const client = new Anthropic({ apiKey, timeout: 30_000 });
@@ -117,7 +123,9 @@ export async function writeCaptions(
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: STYLE,
-      messages: [{ role: "user", content: prompt(p) }],
+      messages: [
+        { role: "user", content: prompt(p, SHARE_WORDING[p.type].subject) },
+      ],
     });
     if (response.stop_reason === "refusal")
       throw new Error(

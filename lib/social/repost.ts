@@ -1,11 +1,12 @@
-// The repost rule: a blog post or project that's been posted in the last six
-// months isn't posted again, whether it comes from publishing, from "Share
-// again now" or from a link already shared by hand. The Facebook Page's own
-// posts are the record, so nothing else has to be stored.
+// The repost rule: a blog post, project or landing page that's been posted in
+// the last six months isn't posted again, whether it comes from publishing,
+// from "Share again now" or from a link already shared by hand. The Facebook
+// Page's own posts are the record, so nothing else has to be stored.
 
 import { env } from "../env";
 import { graphGet, graphUrl } from "./channels";
 import { type ChannelResult } from "./types";
+import { LANDING_LINK_CONTENT } from "./utm";
 
 /** How long before the same link can be posted again. */
 export const REPOST_AFTER_MONTHS = 6;
@@ -13,23 +14,37 @@ export const REPOST_AFTER_MONTHS = 6;
 /** How many pages of the Page's posts to read (100 each). */
 const MAX_PAGES = 5;
 
-/**
- * A link reduced for comparing: host and path, without the scheme, "www.",
- * query string, #fragment or trailing slash. Facebook's outbound wrapper
- * (l.facebook.com/l.php?u=…) is unwrapped first.
- */
-export function linkKey(url: string): string | undefined {
+/** `url` as a URL, with Facebook's outbound wrapper (l.facebook.com/l.php?u=…) removed. */
+function unwrap(url: string): URL | undefined {
   try {
     const u = new URL(url);
     const wrapped = u.searchParams.get("u");
-    if (/(^|\.)facebook\.com$/i.test(u.hostname) && wrapped)
-      return linkKey(wrapped);
-    const host = u.hostname.toLowerCase().replace(/^www\./, "");
-    return `${host}${u.pathname.replace(/\/+$/, "")}`;
+    return /(^|\.)facebook\.com$/i.test(u.hostname) && wrapped
+      ? unwrap(wrapped)
+      : u;
   } catch {
     return undefined;
   }
 }
+
+/**
+ * A link reduced for comparing: host and path, without the scheme, "www.",
+ * query string (UTM tags included), #fragment or trailing slash.
+ */
+export function linkKey(url: string): string | undefined {
+  const u = unwrap(url);
+  if (!u) return undefined;
+  const host = u.hostname.toLowerCase().replace(/^www\./, "");
+  return `${host}${u.pathname.replace(/\/+$/, "")}`;
+}
+
+/**
+ * The landing page line under a blog post or project (utm_content
+ * "landing-page"): a pointer, not a share of that page, so it doesn't stop
+ * the page being posted itself.
+ */
+const isLandingLine = (url: string) =>
+  unwrap(url)?.searchParams.get("utm_content") === LANDING_LINK_CONTENT;
 
 /** `date` moved by a number of calendar months (negative goes back). */
 export function addMonths(date: Date, months: number): Date {
@@ -58,7 +73,9 @@ function postLinks(post: PagePost): string[] {
     a.url,
     a.target?.url,
   ]);
-  return [...inText, ...attached].filter((l): l is string => Boolean(l));
+  return [...inText, ...attached].filter(
+    (l): l is string => typeof l === "string" && !isLandingLine(l),
+  );
 }
 
 /**

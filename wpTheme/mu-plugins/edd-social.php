@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: EDD Social Share
- * Description: When a blog post or project is published for the first time, sends it to the Every Day Digital website, which posts it to the Every Day Digital social pages (not again within 6 months). Adds a "Share on social" box to the editor.
- * Version:     1.1.0
+ * Description: When a blog post or project is published for the first time, sends it to the Every Day Digital website, which posts it to the Every Day Digital social pages (not again within 6 months), with a link to the matching landing page. Adds a "Share on social" box to the editor.
+ * Version:     1.2.0
  * Author:      Every Day Digital
  *
  * Install: copy this file and edd-common.php to wp-content/mu-plugins/ (must-use
@@ -21,6 +21,9 @@
  * - Untick "Share on social when published" in the editor box to skip an item.
  * - The result (captions written, and where it was posted) is saved on the
  *   item and shown in the editor box. "Share again" re-sends it on demand.
+ * - "Landing page link" in the box picks which landing page the post links to
+ *   under its own link: Automatic (matched from the tags, title and text),
+ *   None, or a specific page. Every link is tagged with UTM parameters.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,10 +37,21 @@ final class EDD_Social_Share {
 	/** Canonical content types that get shared (see EDD_Common). */
 	private const SHARED_TYPES = array( 'post', 'project' );
 
-	private const META_SKIP   = '_edd_social_skip';
-	private const META_SENT   = '_edd_social_sent';
-	private const META_RESULT = '_edd_social_result';
-	private const CRON_HOOK   = 'edd_social_send';
+	private const META_SKIP    = '_edd_social_skip';
+	private const META_SENT    = '_edd_social_sent';
+	private const META_RESULT  = '_edd_social_result';
+	private const META_LANDING = '_edd_social_landing';
+	private const CRON_HOOK    = 'edd_social_send';
+
+	/**
+	 * The website's landing pages (lib/landing.ts), by slug. Keep in step with
+	 * the site: a test there checks this list matches.
+	 */
+	private const LANDING_PAGES = array(
+		'wordpress-website' => 'WordPress website',
+		'website-review'    => 'Website review',
+		'online-store'      => 'Online store',
+	);
 
 	/** Who may use "Share again now". */
 	private const RESEND_CAP = 'edit_others_posts';
@@ -112,6 +126,8 @@ final class EDD_Social_Share {
 			'image'   => (string) get_the_post_thumbnail_url( $post, 'full' ),
 			// The "cover" tag only controls image layout on the website; it isn't a topic.
 			'tags'    => is_array( $tags ) ? array_values( array_diff( $tags, array( 'cover' ) ) ) : array(),
+			// A landing page slug, "none", or "auto" to let the website match one.
+			'landing' => self::landing_choice( $post_id ),
 		);
 
 		$response = EDD_Common::post_json( EDD_SOCIAL_URL, EDD_SOCIAL_SECRET, $payload, self::TIMEOUT );
@@ -139,6 +155,12 @@ final class EDD_Social_Share {
 		return (string) wp_json_encode( array( 'ok' => false, 'error' => 'The site returned HTTP ' . $code ) );
 	}
 
+	/** The "Landing page link" setting: a slug, "none" or "auto". */
+	private static function landing_choice( int $post_id ): string {
+		$value = (string) get_post_meta( $post_id, self::META_LANDING, true );
+		return ( 'none' === $value || isset( self::LANDING_PAGES[ $value ] ) ) ? $value : 'auto';
+	}
+
 	public static function add_box(): void {
 		add_meta_box( 'edd-social', 'Share on social', array( __CLASS__, 'render_box' ), EDD_Common::post_types( self::SHARED_TYPES ), 'side' );
 	}
@@ -152,12 +174,24 @@ final class EDD_Social_Share {
 		echo '<p><label><input type="checkbox" name="edd_social_share" value="1" ' . checked( ! $skip, true, false ) . ' /> Share on social when published</label></p>';
 		echo '<p style="color:#646970">Posts the title, summary and link to the channels that are set up. Only the first publish is shared, and anything already posted in the last 6 months is never posted again, even with "Share again now".</p>';
 
+		$landing = self::landing_choice( $post->ID );
+		$options = array_merge( array( 'auto' => 'Automatic (match the subject)', 'none' => 'None' ), self::LANDING_PAGES );
+		echo '<p><label for="edd_social_landing"><strong>Landing page link</strong></label><br><select id="edd_social_landing" name="edd_social_landing" style="width:100%">';
+		foreach ( $options as $value => $label ) {
+			echo '<option value="' . esc_attr( $value ) . '" ' . selected( $landing, $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></p>';
+
 		if ( $sent ) {
 			echo '<p><strong>Sent:</strong> ' . esc_html( get_date_from_gmt( $sent, 'j M Y, g:ia' ) ) . '</p>';
 		}
 		if ( is_array( $result ) ) {
 			if ( ! empty( $result['dryRun'] ) ) {
 				echo '<p><strong>Test mode</strong> — nothing was posted.</p>';
+			}
+			if ( array_key_exists( 'landing', $result ) ) {
+				$linked = $result['landing'] ? ( self::LANDING_PAGES[ $result['landing'] ] ?? $result['landing'] ) : 'none';
+				echo '<p>Landing page linked: ' . esc_html( $linked ) . '</p>';
 			}
 			foreach ( array( 'facebook', 'instagram', 'linkedin' ) as $ch ) {
 				if ( isset( $result['results'][ $ch ] ) ) {
@@ -193,6 +227,12 @@ final class EDD_Social_Share {
 			update_post_meta( $post_id, self::META_SKIP, 1 );
 		} else {
 			delete_post_meta( $post_id, self::META_SKIP );
+		}
+		$landing = isset( $_POST['edd_social_landing'] ) ? sanitize_key( wp_unslash( $_POST['edd_social_landing'] ) ) : 'auto';
+		if ( 'none' === $landing || isset( self::LANDING_PAGES[ $landing ] ) ) {
+			update_post_meta( $post_id, self::META_LANDING, $landing );
+		} else {
+			delete_post_meta( $post_id, self::META_LANDING );
 		}
 	}
 
