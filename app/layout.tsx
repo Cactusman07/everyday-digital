@@ -8,15 +8,14 @@ import MagneticButtons from "@/components/layout/MagneticButtons";
 import NzDotMap from "@/components/layout/NzDotMap";
 import { SiteJsonLd } from "@/components/seo/JsonLd";
 import { HERO_GRADIENT_LAYERS } from "@/lib/brand";
-import { FOUNDER, SITE } from "@/lib/site";
+import { FOUNDER, GA_ID, SITE } from "@/lib/site";
 import { OG_LOCALE } from "@/lib/seo";
 
 /**
- * Google Analytics 4 web stream for everydaydigital.co.nz. Loaded on
- * production only, after the page is interactive, so previews and local
- * runs aren't counted and it doesn't slow the first paint.
+ * Google Analytics (GA_ID) loads on production only, after the page is
+ * interactive, so previews and local runs aren't counted and it doesn't slow
+ * the first paint.
  */
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-LWQ4K9WKGT";
 const isProduction = process.env.VERCEL_ENV === "production";
 
 const bananaItalic = localFont({

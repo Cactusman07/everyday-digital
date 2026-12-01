@@ -57,6 +57,3 @@ export const TOOL_NAMES = [
   "Apple",
   "Google",
 ];
-
-/** Shown as "99+" next to the price on the home page. */
-export const PROJECTS_COMPLETED = 99;

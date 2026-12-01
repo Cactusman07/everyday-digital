@@ -16,12 +16,12 @@ import { FOOTER_LINKS } from "@/lib/navigation";
 import { PRICES, PRICE_COPY, dollars } from "@/lib/pricing";
 import { SERVICES } from "@/lib/services";
 import { SITE, copyright } from "@/lib/site";
-import { PROJECTS_COMPLETED } from "@/lib/tools";
 import type { WPPost } from "@/lib/wordpress";
 import { Climber, Waver } from "./Silhouettes";
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
 import BookingLink from "@/components/shared/BookingLink";
+import ProjectsCount from "@/components/shared/ProjectsCount";
 import StatCount from "@/components/shared/StatCount";
 import FaqList from "@/components/shared/FaqList";
 import { FAQ } from "@/lib/faq";
@@ -155,18 +155,9 @@ export function PriceCount() {
           step={10}
           sub="+ GST"
           spoken={`${dollars(PRICES.website)} plus GST`}
-          trigger="scroll"
           numClassName="dive-price__big"
         />
-        <StatCount
-          label="Projects completed"
-          to={PROJECTS_COMPLETED}
-          suffix="+"
-          sub="And counting"
-          spoken={`${PROJECTS_COMPLETED}+, and counting`}
-          trigger="scroll"
-          numClassName="dive-price__big"
-        />
+        <ProjectsCount numClassName="dive-price__big" />
       </div>
       <p className="dive-price__p">{PRICE_COPY.overview}</p>
       <div className="section-actions dive-center">

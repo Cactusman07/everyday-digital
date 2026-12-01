@@ -12,7 +12,7 @@ import WorkCards, { caseStudyCard } from "@/components/shared/WorkCards";
 import ContactForm from "@/components/shared/ContactForm";
 import FaqList from "@/components/shared/FaqList";
 import Reveal from "@/components/shared/Reveal";
-import StatCount from "@/components/shared/StatCount";
+import ProjectsCount from "@/components/shared/ProjectsCount";
 import { TestimonialCard } from "@/components/shared/Testimonials";
 import ToolsBand from "@/components/shared/ToolsBand";
 import { accentAt } from "@/lib/brand";
@@ -22,7 +22,6 @@ import { FOOTER_LINKS } from "@/lib/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { SITE, copyright, telHref } from "@/lib/site";
 import { parseTestimonial } from "@/lib/testimonials";
-import { PROJECTS_COMPLETED } from "@/lib/tools";
 import { getTestimonials, safe } from "@/lib/wordpress";
 import logo from "@/public/images/EveryDayDigital_Logo_reversed.png";
 
@@ -181,16 +180,9 @@ export default async function LandingPageRoute({
         </section>
       )}
 
-      {/* Full width: counts up to 99+ when it scrolls into view */}
+      {/* Full width: counts up to 99+ as it scrolls into view */}
       <section className="lp-count">
-        <StatCount
-          label="Projects completed"
-          to={PROJECTS_COMPLETED}
-          suffix="+"
-          sub="And counting"
-          spoken={`${PROJECTS_COMPLETED}+, and counting`}
-          numClassName="lp-count__num"
-        />
+        <ProjectsCount numClassName="lp-count__num" />
       </section>
       <ToolsBand />
 

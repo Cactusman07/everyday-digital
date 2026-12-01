@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class EDD_Review_Request {
+	// The contact details here and in the email (phone, site, social pages)
+	// match SITE in the Next.js app's lib/site.ts; change both together.
+
 	/** Where the email's buttons go. */
 	private const REVIEW_URL   = 'https://g.page/r/CXzm6lvm2OrIEBM/review';
 	private const FACEBOOK_URL = 'https://www.facebook.com/everydaydigitalnz/';
@@ -44,6 +47,11 @@ final class EDD_Review_Request {
 	private const ACTION = 'edd_review_request';
 	private const LOG    = 'edd_review_requests';
 	private const CAP    = 'manage_options';
+	/**
+	 * Carries the address from the form to the result notice, so it isn't put
+	 * in the redirect URL (and from there in access logs and browser history).
+	 */
+	private const LAST_EMAIL = 'edd_rr_email_';
 
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
@@ -158,13 +166,14 @@ final class EDD_Review_Request {
 		$again = ! empty( $_POST['send_anyway'] );
 
 		$back = admin_url( 'tools.php?page=' . self::PAGE );
+		set_transient( self::LAST_EMAIL . get_current_user_id(), $email, 10 * MINUTE_IN_SECONDS );
 		if ( ! is_email( $email ) ) {
 			wp_safe_redirect( add_query_arg( 'edd_rr', 'invalid', $back ) );
 			exit;
 		}
 		$last = self::last_sent( $email );
 		if ( $last && ! $again && time() - $last < self::REPEAT_DAYS * DAY_IN_SECONDS ) {
-			wp_safe_redirect( add_query_arg( array( 'edd_rr' => 'recent', 'email' => rawurlencode( $email ) ), $back ) );
+			wp_safe_redirect( add_query_arg( 'edd_rr', 'recent', $back ) );
 			exit;
 		}
 
@@ -181,7 +190,7 @@ final class EDD_Review_Request {
 		);
 		update_option( self::LOG, array_slice( $log, 0, self::LOG_SIZE ), false );
 
-		wp_safe_redirect( add_query_arg( array( 'edd_rr' => $ok ? 'sent' : 'failed', 'email' => rawurlencode( $email ) ), $back ) );
+		wp_safe_redirect( add_query_arg( 'edd_rr', $ok ? 'sent' : 'failed', $back ) );
 		exit;
 	}
 
@@ -192,14 +201,17 @@ final class EDD_Review_Request {
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only
 		$status = sanitize_key( $_GET['edd_rr'] ?? '' );
-		$email  = sanitize_email( wp_unslash( $_GET['email'] ?? '' ) );
 		// phpcs:enable
+		$email = (string) get_transient( self::LAST_EMAIL . get_current_user_id() );
+		delete_transient( self::LAST_EMAIL . get_current_user_id() );
+		// Gone after a reload, so the notices still read sensibly without it
+		$who = '' !== $email ? $email : 'the client';
 
 		$notices = array(
-			'sent'    => array( 'success', 'Review request sent to ' . $email . '.' ),
-			'failed'  => array( 'error', 'WordPress couldn’t send the email to ' . $email . '. Check that this site can send email (for example with an SMTP plugin), then try again.' ),
+			'sent'    => array( 'success', 'Review request sent to ' . $who . '.' ),
+			'failed'  => array( 'error', 'WordPress couldn’t send the email to ' . $who . '. Check that this site can send email (for example with an SMTP plugin), then try again.' ),
 			'invalid' => array( 'error', 'That doesn’t look like an email address.' ),
-			'recent'  => array( 'warning', $email . ' was asked in the last ' . self::REPEAT_DAYS . ' days. Tick “Send anyway” to ask again.' ),
+			'recent'  => array( 'warning', ucfirst( $who ) . ' was asked in the last ' . self::REPEAT_DAYS . ' days. Tick “Send anyway” to ask again.' ),
 		);
 
 		echo '<div class="wrap"><h1>Ask for a review</h1>';

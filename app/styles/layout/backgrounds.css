@@ -1,6 +1,7 @@
 /* Fixed backdrop behind every page: the six hero gradient layers that
    HeroWordCycle cross-fades (#background1–6, app/layout.tsx) and the New
-   Zealand dot map (#svgNZ, components/layout/NzDotMap.tsx). */
+   Zealand dot map (#svgNZ: public/images/nz-dot-map.svg, placed by
+   components/layout/NzDotMap.tsx). */
 
 .fullpage {
   position: fixed;
@@ -45,13 +46,11 @@
   pointer-events: none;
   right: -40px;
   height: 60%;
+  /* An <img>, which Tailwind caps at the screen width; the map overhangs */
+  width: auto;
+  max-width: none;
   bottom: 30px;
   transition: all 0.5s ease-out;
-}
-
-#svgNZ g circle {
-  fill: white;
-  opacity: 0.2;
 }
 
 @media (width >= 768px) {

@@ -75,6 +75,7 @@ The ports are bound to `127.0.0.1`, so they aren't reachable from the rest of yo
   Formatting fixes are re-staged automatically. If you staged part of a file with `git add -p`, the rest of that file is staged too.
 
 - **CI** (`.github/workflows/ci.yml`): `tidy:check` and a production build on every push and pull request to `main`, plus the Playwright smoke tests against a production build. The build reads the CMS at the `WORDPRESS_GRAPHQL_URL` repository variable; the smoke tests use a mock WordPress (`scripts/mock-wordpress.mjs` with `e2e/fixtures/wordpress.json`), so the CMS's bot protection can't fail them.
+- **Dependabot** (`.github/dependabot.yml`) opens weekly pull requests: one for minor and patch npm updates, one per major version, and one for the GitHub Actions, which CI pins to commit SHAs. Security fixes come as soon as they're published. CI checks each one; merge them yourself.
 - **Unit tests** sit next to the code they test (`*.test.ts`, `*.test.tsx`). They run in Node; a test that renders React starts with `// @vitest-environment jsdom`.
 - **ESLint** includes the React Hooks and jsx-a11y rules, so missing alt text, unlabelled controls and broken hook dependencies fail the commit.
 

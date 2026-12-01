@@ -14,6 +14,18 @@ const NOT_SET_UP: ChannelResult = { ok: false, skipped: "not set up" };
 /** Each API call gets this long before it's abandoned (the route has 60s in all). */
 export const REQUEST_TIMEOUT_MS = 15_000;
 
+/**
+ * A Graph API GET. The token goes in the Authorization header, not the URL,
+ * where proxies and logs could keep it.
+ *
+ * @param url - A full Graph API URL (see {@link graphUrl}).
+ */
+export const graphGet = (url: string, token: string) =>
+  fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
 /** Instagram image processing: poll every 2s, for up to 20s. */
 const IG_POLL_MS = 2000;
 const IG_POLL_TRIES = 10;
@@ -56,10 +68,7 @@ export async function checkFacebook(): Promise<ChannelResult> {
   const page = env("FB_PAGE_ID");
   const token = env("FB_PAGE_TOKEN");
   if (!page || !token) return NOT_SET_UP;
-  const res = await fetch(
-    `${graphUrl()}/${page}?fields=name&access_token=${encodeURIComponent(token)}`,
-    { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
-  );
+  const res = await graphGet(`${graphUrl()}/${page}?fields=name`, token);
   const j = (await res.json()) as {
     name?: string;
     error?: { message: string };
@@ -121,9 +130,9 @@ export async function postInstagram(
   // Wait for Instagram to fetch and process the image before publishing
   let ready = false;
   for (let i = 0; i < IG_POLL_TRIES && !ready; i++) {
-    const res = await fetch(
-      `${graphUrl()}/${media.id}?fields=status_code&access_token=${encodeURIComponent(token)}`,
-      { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+    const res = await graphGet(
+      `${graphUrl()}/${media.id}?fields=status_code`,
+      token,
     );
     const status = ((await res.json()) as { status_code?: string }).status_code;
     if (status === "ERROR")

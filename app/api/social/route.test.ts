@@ -82,10 +82,14 @@ describe("POST /api/social", () => {
       const [postsUrl] = fetchSpy.mock.calls[0];
       expect(String(postsUrl)).toMatch(/\/123\/posts\?/);
       const [nameUrl, init] = fetchSpy.mock.calls[1];
-      expect(String(nameUrl)).toMatch(
-        /\/123\?fields=name&access_token=page-token$/,
-      );
+      expect(String(nameUrl)).toMatch(/\/123\?fields=name$/);
       expect(init?.method).toBeUndefined();
+      // The token travels in a header, never in a URL
+      expect(new Headers(init?.headers).get("authorization")).toBe(
+        "Bearer page-token",
+      );
+      for (const [url] of fetchSpy.mock.calls)
+        expect(String(url)).not.toContain("page-token");
     });
 
     it("in test mode, reports a bad token", async () => {

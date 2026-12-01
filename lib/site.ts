@@ -61,6 +61,15 @@ export const FOUNDER = {
 } as const;
 
 /**
+ * Google Analytics 4 web stream for everydaydigital.co.nz (app/layout.tsx).
+ * Public by design: it's in every page's HTML.
+ */
+export const GA_ID = "G-LWQ4K9WKGT";
+
+/** Projects completed, shown as "99+" (components/shared/ProjectsCount.tsx). */
+export const PROJECTS_COMPLETED = 99;
+
+/**
  * IndexNow key. Public by design: it only proves we own the domain. Bing,
  * Yandex, Seznam and others use it to pick up changed pages within minutes.
  * The verification file must be public/<key>.txt containing the key;

@@ -4,7 +4,7 @@
 // posts are the record, so nothing else has to be stored.
 
 import { env } from "../env";
-import { REQUEST_TIMEOUT_MS, graphUrl } from "./channels";
+import { graphGet, graphUrl } from "./channels";
 import { type ChannelResult } from "./types";
 
 /** How long before the same link can be posted again. */
@@ -82,12 +82,10 @@ export async function lastPosted(
   );
   let next: string | undefined =
     `${graphUrl()}/${page}/posts?fields=created_time,message,attachments` +
-    `&since=${since}&limit=100&access_token=${encodeURIComponent(token)}`;
+    `&since=${since}&limit=100`;
 
   for (let pages = 0; next && pages < MAX_PAGES; pages++) {
-    const res: Response = await fetch(next, {
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
+    const res: Response = await graphGet(next, token);
     const j = (await res.json()) as {
       data?: PagePost[];
       paging?: { next?: string };
@@ -100,7 +98,7 @@ export async function lastPosted(
       postLinks(post).some((l) => linkKey(l) === key),
     );
     if (match) return new Date(match.created_time);
-    // The next page's URL carries the token, so only follow it to the Graph API
+    // The token goes with every page, so only follow links to the Graph API
     next = j.paging?.next?.startsWith(`${graphUrl()}/`)
       ? j.paging.next
       : undefined;

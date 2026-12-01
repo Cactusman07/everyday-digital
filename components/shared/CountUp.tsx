@@ -7,10 +7,8 @@
 // nearby (StatCount does). The suffix ("+") only appears on the final number.
 // With reduced motion on, it just shows the final number.
 //
-//   trigger "view":   counts up once, over a second and a half, when it
-//                     scrolls into view.
-//   trigger "scroll": follows the scroll position, counting up as it moves
-//                     up the screen and back down if you scroll back.
+// It follows the scroll position: counting up as it moves up the screen, and
+// back down if you scroll back.
 
 import { useEffect, useRef } from "react";
 import {
@@ -20,15 +18,12 @@ import {
   throughViewport,
 } from "@/lib/scroll";
 
-const DURATION_MS = 1600;
-
 export interface CountUpProps {
   to: number;
   prefix?: string;
   suffix?: string;
   /** Counts in steps of this size, e.g. 10 for a price. */
   step?: number;
-  trigger?: "view" | "scroll";
   className?: string;
 }
 
@@ -37,7 +32,6 @@ export default function CountUp({
   prefix = "",
   suffix = "",
   step = 1,
-  trigger = "view",
   className = "",
 }: CountUpProps) {
   const live = useRef<HTMLSpanElement>(null);
@@ -51,41 +45,14 @@ export default function CountUp({
       const text = `${prefix}${n}${n >= to ? suffix : ""}`;
       if (el.textContent !== text) el.textContent = text;
     };
-    const showFinal = () => show(1);
-
-    if (trigger === "scroll") {
-      const stop = onScrollFrame(() =>
-        show(clamp((throughViewport(el) - 0.18) / 0.3)),
-      );
-      return () => {
-        stop();
-        showFinal();
-      };
-    }
-
-    let raf = 0;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        io.disconnect();
-        const start = performance.now();
-        const tick = (now: number) => {
-          const p = Math.min(1, (now - start) / DURATION_MS);
-          show(1 - (1 - p) ** 3);
-          if (p < 1) raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-      },
-      { threshold: 0.6 },
+    const stop = onScrollFrame(() =>
+      show(clamp((throughViewport(el) - 0.18) / 0.3)),
     );
-    show(0);
-    io.observe(el);
     return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-      showFinal();
+      stop();
+      show(1);
     };
-  }, [to, prefix, suffix, step, trigger]);
+  }, [to, prefix, suffix, step]);
 
   const final = `${prefix}${to}${suffix}`;
   return (

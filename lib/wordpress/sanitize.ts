@@ -59,7 +59,22 @@ const options: sanitizeHtml.IOptions = {
   },
 };
 
+/**
+ * Cleaned HTML by its source. A build renders every page that lists an item
+ * (menus, grids, previous/next), and each render reads the whole list, so
+ * without this every item would be cleaned once per page. Cleared when full,
+ * so a long-running server can't grow it without limit.
+ */
+const cleaned = new Map<string, string>();
+const MAX_CLEANED = 5000;
+
 export function sanitize(html: string | null | undefined): string {
   if (!html) return "";
-  return sanitizeHtml(html, options);
+  let out = cleaned.get(html);
+  if (out === undefined) {
+    if (cleaned.size >= MAX_CLEANED) cleaned.clear();
+    out = sanitizeHtml(html, options);
+    cleaned.set(html, out);
+  }
+  return out;
 }
