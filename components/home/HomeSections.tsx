@@ -47,7 +47,7 @@ export function DiveIntro() {
       <div className="dive-intro__stage">
         <p className="dive-intro__hint">Scroll to dive in ↓</p>
         <div className="dive-iris" data-dive-iris>
-          <p>
+          <p className="display-face">
             We keep
             <br />
             you running.
@@ -89,7 +89,7 @@ export function ServiceStack() {
     >
       <div className="dive-svc__head" data-dive-svc-head>
         <h2 id="svc-h" className="dive-svc__title">
-          <span className="dive-svc__a">What we do.</span>
+          <span className="dive-svc__a display-face">What we do.</span>
           <span className="dive-svc__b">Every Day.</span>
         </h2>
       </div>
@@ -117,7 +117,7 @@ export function ServiceStack() {
                 </p>
               </div>
               <div>
-                <h3>{s.title}</h3>
+                <h3 className="display-face">{s.title}</h3>
                 <p>{s.summary}</p>
                 <div className="dive-card__tags">
                   {s.tags.map((t) => (
@@ -211,7 +211,7 @@ export function WorkTrack() {
                     />
                   </div>
                 </ShotTransition>
-                <h3>{cs.client}</h3>
+                <h3 className="display-face">{cs.client}</h3>
                 <small>{cs.sector}</small>
                 <p>{cs.summary}</p>
               </Link>
@@ -234,7 +234,7 @@ export function LatestPosts({ posts }: { posts: WPPost[] }) {
     <section className="dive-latest" aria-labelledby="latest-h">
       <div className="dive-latest__intro" data-reveal>
         <p className="eyebrow">From the blog</p>
-        <h2 id="latest-h" className="dive-latest__title">
+        <h2 id="latest-h" className="dive-latest__title display-face">
           The latest digital trends, news and project updates.
         </h2>
         <p className="dive-latest__sub">
@@ -266,7 +266,7 @@ export function LatestPosts({ posts }: { posts: WPPost[] }) {
               Latest · {formatDate(latest.date)} ·{" "}
               {readingMinutes(latest.content)} min read
             </span>
-            <h3>{latest.title}</h3>
+            <h3 className="display-face">{latest.title}</h3>
             <p>{excerptOf(latest, 180)}</p>
             <span className="dive-latest__go">Read the latest post →</span>
           </div>

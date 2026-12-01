@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LandingOfferJsonLd } from "@/components/seo/JsonLd";
-import CaseStudyCards from "@/components/shared/CaseStudyCards";
+import WorkCards, { caseStudyCard } from "@/components/shared/WorkCards";
 import ContactForm from "@/components/shared/ContactForm";
 import FaqList from "@/components/shared/FaqList";
 import Reveal from "@/components/shared/Reveal";
@@ -163,7 +163,9 @@ export default async function LandingPageRoute({
       {!lp.isReview && (
         <section className="home-section home-section--tight home-wrap">
           <h2 className="eyebrow">Recent work</h2>
-          <CaseStudyCards studies={CASE_STUDIES.slice(0, RECENT_WORK_COUNT)} />
+          <WorkCards
+            cards={CASE_STUDIES.slice(0, RECENT_WORK_COUNT).map(caseStudyCard)}
+          />
         </section>
       )}
 

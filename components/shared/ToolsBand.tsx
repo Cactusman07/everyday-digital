@@ -80,7 +80,7 @@ export default function ToolsBand() {
       </div>
       <div
         ref={nameRow}
-        className="tools-band__row tools-band__row--names"
+        className="tools-band__row tools-band__row--names display-face"
         aria-hidden="true"
       >
         {names.map((n, i) => (

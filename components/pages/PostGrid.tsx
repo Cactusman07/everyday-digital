@@ -40,7 +40,7 @@ function PostCard({ post, big = false }: { post: WPPost; big?: boolean }) {
           {big && <b>Latest · </b>}
           {formatDate(post.date)} · {readingMinutes(post.content)} min read
         </span>
-        <h2 className="post-card__title">{post.title}</h2>
+        <h2 className="post-card__title display-face">{post.title}</h2>
         <span className="post-card__text">
           {excerptOf(post, big ? 220 : 140)}
         </span>

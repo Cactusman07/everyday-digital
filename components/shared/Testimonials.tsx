@@ -35,7 +35,7 @@ export function TestimonialCard({
           {t.initials}
         </span>
         <span>
-          <span className="tst__name">{t.name}</span>
+          <span className="tst__name display-face">{t.name}</span>
           <span className="tst__co">
             {t.company}
             {home && t.url && (
@@ -88,7 +88,7 @@ export default function Testimonials({
         <div className="home-testimonials__head">
           <p className="eyebrow">Testimonials</p>
           <h2 id="testimonials-h" className="home-testimonials__title">
-            <span>In their</span>
+            <span className="display-face">In their</span>
             <span className="home-testimonials__script">own words.</span>
           </h2>
           <p className="home-testimonials__sub">
@@ -106,7 +106,7 @@ export default function Testimonials({
       aria-labelledby="testimonials-h"
     >
       <h2 id="testimonials-h" className="tst-band__title">
-        <span>In their</span>{" "}
+        <span className="display-face">In their</span>{" "}
         <span className="tst-band__script">own words.</span>
       </h2>
       <div className="tst-band__grid">{cards}</div>

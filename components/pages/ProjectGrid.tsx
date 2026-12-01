@@ -75,7 +75,7 @@ export default function ProjectGrid({ projects }: { projects: WPProject[] }) {
                 <span className="proj-card__kind">
                   {cs ? `Case study · ${cs.sector}` : "Project"}
                 </span>
-                <h2 className="proj-card__title">
+                <h2 className="proj-card__title display-face">
                   {cs?.client ?? project.title}
                 </h2>
                 <span className="proj-card__text">

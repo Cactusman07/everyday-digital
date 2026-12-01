@@ -2,54 +2,43 @@
 // the service in lib/services.ts, as work cards linking to each project.
 // Projects that aren't published in WordPress yet are skipped.
 
-import Image from "next/image";
-import Link from "next/link";
-import ShotTransition from "@/components/shared/ShotTransition";
-import { caseStudyImage, getCaseStudy } from "@/lib/case-studies";
+import WorkCards, {
+  caseStudyCard,
+  type WorkCard,
+} from "@/components/shared/WorkCards";
+import { getCaseStudy } from "@/lib/case-studies";
 import { excerptOf } from "@/lib/html";
 import { serviceExamples } from "@/lib/services";
 import type { WPProject } from "@/lib/wordpress";
-import { itemPath } from "@/lib/wordpress/content-types";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
-
-interface Card {
-  slug: string;
-  label: string;
-  title: string;
-  summary: string;
-  image?: string;
-  /** Describes the image: the WordPress alt text, or the name. */
-  alt: string;
-  own: boolean;
-  caseStudy: boolean;
-}
 
 /** The cards for a service, in the order lib/services.ts lists them. */
 export function exampleCards(
   serviceSlug: string,
   projects: WPProject[],
-): Card[] {
+): WorkCard[] {
   return serviceExamples(serviceSlug).flatMap(({ slug, label }) => {
     const project = projects.find((p) => p.slug === slug);
     if (!project) return [];
+    const ownByLabel = /our own/i.test(label ?? "");
     const cs = getCaseStudy(slug);
+    if (cs) {
+      const card = caseStudyCard(cs);
+      return [{ ...card, own: card.own || ownByLabel }];
+    }
     const img = project.featuredImage?.node;
-    const title = cs?.client ?? project.title.split(":")[0];
+    // "We Were Earth: a story-driven…" → "We Were Earth"
+    const title = project.title.split(":")[0];
     return [
       {
         slug,
-        label: cs?.sector ?? label ?? "Project",
-        // "We Were Earth: a story-driven…" → "We Were Earth"
+        label: label ?? "Project",
         title,
-        summary: cs?.summary ?? excerptOf(project, 150),
-        image: cs
-          ? caseStudyImage(slug)
-          : isCmsMediaUrl(img?.sourceUrl)
-            ? img.sourceUrl
-            : undefined,
-        alt: cs ? `${title} website` : img?.altText || `${title} screenshot`,
-        own: Boolean(cs?.ownBusiness) || /our own/i.test(label ?? ""),
-        caseStudy: Boolean(cs),
+        summary: excerptOf(project, 150),
+        image: isCmsMediaUrl(img?.sourceUrl) ? img.sourceUrl : undefined,
+        alt: img?.altText || `${title} screenshot`,
+        own: ownByLabel,
+        caseStudy: false,
       },
     ];
   });
@@ -66,47 +55,10 @@ export default function ServiceExamples({
   if (!cards.length) return null;
   return (
     <section className="show__examples" aria-labelledby="examples-h">
-      <h2 id="examples-h" className="show__h2">
+      <h2 id="examples-h" className="show__h2 display-face">
         Projects like this
       </h2>
-      <ul className={`work-grid${cards.length > 2 ? " work-grid--3" : ""}`}>
-        {cards.map((c) => {
-          const media = (
-            <div className="work-card__media">
-              {c.image && (
-                <Image
-                  src={c.image}
-                  alt={c.alt}
-                  fill
-                  sizes="(max-width: 760px) 100vw, 33vw"
-                  className="work-card__img"
-                />
-              )}
-            </div>
-          );
-          return (
-            <li
-              key={c.slug}
-              className={`work-card${c.own ? " work-card--own" : ""}`}
-            >
-              <Link
-                href={itemPath("project", c.slug)}
-                className="work-card__link"
-              >
-                {/* Case study screenshots grow into the case study's header */}
-                <ShotTransition slug={c.caseStudy ? c.slug : undefined}>
-                  {media}
-                </ShotTransition>
-                <div className="work-card__body">
-                  <span className="work-card__sector">{c.label}</span>
-                  <h3>{c.title}</h3>
-                  <p>{c.summary}</p>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <WorkCards cards={cards} columns={cards.length > 2 ? 3 : 2} />
     </section>
   );
 }

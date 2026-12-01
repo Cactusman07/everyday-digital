@@ -10,7 +10,7 @@ export default function CallToActionBand({ heading, text }: CallToAction) {
     <section className="show__cta">
       <p className="show__cta-script">Every Day.</p>
       <div>
-        <h2 className="show__cta-h">{heading}</h2>
+        <h2 className="show__cta-h display-face">{heading}</h2>
         <p>{text}</p>
       </div>
       <div className="section-actions">

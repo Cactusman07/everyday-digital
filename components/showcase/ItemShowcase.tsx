@@ -1,34 +1,29 @@
 // Full-page showcase for a blog post, project or service.
 //
 // Layout: breadcrumb, large script title with a short intro and meta line
-// (date, reading time, tags), the featured image (or, for services, the
-// price note), then the article beside a sticky "On this page" contents list.
-// Below: example projects (service pages), author (blog), share links,
-// previous/next, other services (service pages), a call to action, testimonials and the footer. A reading progress
-// bar runs along the top of the window.
+// (date, reading time, tags), the featured image, then the article beside a
+// sticky "On this page" contents list. Below: author (blog), share links,
+// previous/next, a call to action, testimonials and the footer. A reading
+// progress bar runs along the top of the window.
+//
+// A route adds its own parts through the slots (`aside`, `afterArticle`,
+// `afterNav`, ...): service pages put their price, skills, example projects
+// and other services there (ServiceSections.tsx).
 
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import ArticleBody from "@/components/shared/ArticleBody";
 import CallToActionBand from "@/components/shared/CallToActionBand";
 import FounderAvatar from "@/components/shared/FounderAvatar";
 import ScriptTitle from "@/components/shared/ScriptTitle";
-import ServiceIcon from "@/components/shared/ServiceIcon";
 import Testimonials from "@/components/shared/Testimonials";
 import { formatDate, newestFirst } from "@/lib/dates";
 import { readingMinutes, stripHtml } from "@/lib/html";
 import { PRICE_COPY } from "@/lib/pricing";
-import {
-  SERVICES,
-  getServiceMeta,
-  serviceColour,
-  servicePriceNote,
-  serviceSkills,
-  sortByServiceOrder,
-} from "@/lib/services";
+import { DEFAULT_ACCENT, sortByServiceOrder } from "@/lib/services";
 import { FOUNDER, absoluteUrl } from "@/lib/site";
 import {
   isCoverPost,
@@ -41,20 +36,12 @@ import {
 import { itemPath, sectionOf } from "@/lib/wordpress/content-types";
 import ShareLinks from "@/components/shared/ShareLinks";
 import { isCmsMediaUrl } from "@/lib/wordpress/images";
-import BookingLink from "@/components/shared/BookingLink";
-import ServiceExamples from "./ServiceExamples";
 
 /** The item being shown, tagged by type so each branch gets the right fields. */
 type ShowcaseItem =
   | { type: "post"; item: WPPost; siblings: WPPost[] }
   | { type: "project"; item: WPProject; siblings: WPProject[] }
-  | {
-      type: "service";
-      item: WPService;
-      siblings: WPService[];
-      /** Every project, for the "Projects like this" examples. */
-      projects?: WPProject[];
-    };
+  | { type: "service"; item: WPService; siblings: WPService[] };
 
 /**
  * WordPress auto-excerpts end with an ellipsis; only hand-written ones are
@@ -95,7 +82,7 @@ function PreviousNext({ showcase }: { showcase: ShowcaseItem }) {
       {before ? (
         <Link href={itemPath(type, before.slug)} className="show__pn-card">
           <span>← {isPost ? "Newer" : "Previous"}</span>
-          <b>{before.title}</b>
+          <b className="display-face">{before.title}</b>
         </Link>
       ) : (
         <span />
@@ -106,69 +93,42 @@ function PreviousNext({ showcase }: { showcase: ShowcaseItem }) {
           className="show__pn-card show__pn-card--next"
         >
           <span>{isPost ? "Older" : "Next"} →</span>
-          <b>{after.title}</b>
+          <b className="display-face">{after.title}</b>
         </Link>
       )}
     </nav>
   );
 }
 
-/** "Technical skills": the platforms and languages a service works in. */
-function ServiceSkills({ slug }: { slug: string }) {
-  const skills = serviceSkills(slug);
-  if (!skills.length) return null;
-  return (
-    <section className="show__skills" aria-labelledby="skills-h">
-      <h2 id="skills-h" className="show__h2">
-        Technical skills
-      </h2>
-      <ul>
-        {skills.map((s) => (
-          <li key={s} className="chip">
-            {s}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function OtherServices({ current }: { current: string }) {
-  return (
-    <section className="show__others" aria-labelledby="others-h">
-      <h2 id="others-h" className="show__h2">
-        Other services
-      </h2>
-      <ul>
-        {SERVICES.filter((s) => s.slug !== current).map((s) => (
-          <li key={s.slug}>
-            <Link
-              href={itemPath("service", s.slug)}
-              className="has-sicon"
-              style={{ "--k": s.colour } as CSSProperties}
-            >
-              <ServiceIcon slug={s.slug} size={36} />
-              <span>{s.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export default function ItemShowcase({
   showcase,
   testimonials,
+  accent = DEFAULT_ACCENT,
+  icon,
+  eyebrow,
+  aside,
+  afterArticle,
+  afterNav,
 }: {
   showcase: ShowcaseItem;
   testimonials: WPTestimonial[];
+  /** The page's accent colour (--k). */
+  accent?: string;
+  /** Shown above the title. */
+  icon?: ReactNode;
+  /** The small line above the title; defaults to the section's label. */
+  eyebrow?: string;
+  /** Shown in place of the featured image. */
+  aside?: ReactNode;
+  /** Sections after the article. */
+  afterArticle?: ReactNode;
+  /** Sections after the previous/next links. */
+  afterNav?: ReactNode;
 }) {
   const { type, item } = showcase;
   const section = sectionOf(type);
   const path = itemPath(type, item.slug);
   const post = showcase.type === "post" ? showcase.item : undefined;
-  const service = type === "service" ? getServiceMeta(item.slug) : undefined;
   const image = item.featuredImage?.node;
   const intro = handWrittenIntro(item.excerpt);
 
@@ -178,11 +138,7 @@ export default function ItemShowcase({
       <div
         id="content"
         className="show"
-        style={
-          {
-            "--k": serviceColour(type === "service" ? item.slug : ""),
-          } as CSSProperties
-        }
+        style={{ "--k": accent } as CSSProperties}
       >
         <BreadcrumbJsonLd
           items={[
@@ -201,19 +157,17 @@ export default function ItemShowcase({
         </nav>
 
         <header className="show__hero has-sicon">
-          {service && (
-            <ServiceIcon slug={item.slug} size={72} className="show__icon" />
-          )}
-          <p className="eyebrow">
-            {service ? `Every Day ${service.word}` : section.label}
-          </p>
+          {icon}
+          <p className="eyebrow">{eyebrow ?? section.label}</p>
           <h1 className="page-title show__title">
             <ScriptTitle text={item.title} />
           </h1>
           {intro && <p className="show__intro">{intro}</p>}
           <p className="show__meta">
             {post && <span>{formatDate(post.date)}</span>}
-            {!service && <span>{readingMinutes(item.content)} min read</span>}
+            {type !== "service" && (
+              <span>{readingMinutes(item.content)} min read</span>
+            )}
             {post &&
               postTags(post).map((t) => (
                 <span key={t} className="chip">
@@ -223,16 +177,8 @@ export default function ItemShowcase({
           </p>
         </header>
 
-        {type === "service" ? (
-          <aside className="show__price">
-            <span className="eyebrow">Pricing</span>
-            <p>{servicePriceNote(item.slug)}</p>
-            <BookingLink className="btn btn--accent">
-              Book a free consultation
-            </BookingLink>
-          </aside>
-        ) : (
-          isCmsMediaUrl(image?.sourceUrl) && (
+        {aside ??
+          (isCmsMediaUrl(image?.sourceUrl) && (
             // Projects and "cover" posts fill the frame; other images show whole
             <figure
               className={`show__media${type === "project" || (post && isCoverPost(post)) ? "" : " show__media--contain"}`}
@@ -245,24 +191,19 @@ export default function ItemShowcase({
                 sizes="(max-width: 1200px) 100vw, 1200px"
               />
             </figure>
-          )
-        )}
+          ))}
 
         <ArticleBody html={item.content} article />
-        {type === "service" && <ServiceSkills slug={item.slug} />}
-        {showcase.type === "service" && (
-          <ServiceExamples
-            serviceSlug={item.slug}
-            projects={showcase.projects ?? []}
-          />
-        )}
+        {afterArticle}
 
         <div className="show__after">
           {post && (
             <div className="show__author">
               <FounderAvatar size={54} className="show__author-av" />
               <div>
-                <p className="show__author-name">Written by {FOUNDER.name}</p>
+                <p className="show__author-name display-face">
+                  Written by {FOUNDER.name}
+                </p>
                 <p>{FOUNDER.bio}</p>
               </div>
             </div>
@@ -271,7 +212,7 @@ export default function ItemShowcase({
         </div>
 
         <PreviousNext showcase={showcase} />
-        {type === "service" && <OtherServices current={item.slug} />}
+        {afterNav}
 
         <CallToActionBand
           heading={ctaHeading(showcase)}

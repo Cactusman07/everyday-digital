@@ -24,7 +24,7 @@ export default function StatCount({
       <p className="eyebrow">{label}</p>
       <p className="sr-only">{spoken}</p>
       <CountUp {...count} className={`stat-count__num ${numClassName}`} />
-      <p className="stat-count__sub" aria-hidden="true">
+      <p className="stat-count__sub display-face" aria-hidden="true">
         {sub}
       </p>
     </div>

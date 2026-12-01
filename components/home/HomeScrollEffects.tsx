@@ -99,55 +99,54 @@ export default function HomeScrollEffects() {
     };
 
     const frame = () => {
+      // Read every position first, then write: interleaving the two would
+      // make the browser lay the page out again after each style change.
       const vh = window.innerHeight;
       const y = window.scrollY;
       const max = Math.max(1, document.documentElement.scrollHeight - vh);
       const P = clamp(y / max);
       const dy = y - lastY;
       lastY = y;
+      const introP = intro ? pin(intro) : 0;
+      const maniP = mani ? pin(mani) : 0;
+      const rects = reduce ? [] : cards.map((c) => c.getBoundingClientRect());
+      const hzP = hz ? pin(hz) : 0;
+      const outroTop = outro ? outro.getBoundingClientRect().top / vh : 2;
 
       if (progress) progress.style.transform = `scaleX(${P})`;
 
       // 1. Hero: the title grows, then the iris opens over it
       if (intro && header) {
-        const p = pin(intro);
-        header.classList.toggle("is-diving", p > 0.03);
-        header.classList.toggle("is-done", p >= 0.999);
+        header.classList.toggle("is-diving", introP > 0.03);
+        header.classList.toggle("is-done", introP >= 0.999);
         if (h1 && title) {
           if (!reduce)
-            h1.style.transform = `translateY(-40%) scale(${1 + Math.pow(p, 2.2) * 6})`;
-          title.style.opacity = String(1 - clamp((p - 0.5) / 0.3));
+            h1.style.transform = `translateY(-40%) scale(${1 + Math.pow(introP, 2.2) * 6})`;
+          title.style.opacity = String(1 - clamp((introP - 0.5) / 0.3));
         }
         if (iris)
-          iris.style.clipPath = `circle(${clamp((p - 0.28) / 0.64) * 150}% at 58% 54%)`;
+          iris.style.clipPath = `circle(${clamp((introP - 0.28) / 0.64) * 150}% at 58% 54%)`;
       }
 
       // 2. Manifesto: words light up in order
       if (mani && words.length) {
-        const k = Math.round(clamp(pin(mani) / 0.85) * words.length);
+        const k = Math.round(clamp(maniP / 0.85) * words.length);
         words.forEach((w, i) => w.classList.toggle("on", i < k));
       }
 
-      // 3. Service cards: the card underneath shrinks back as the next covers it.
-      // All positions are read before any style is written, so the browser
-      // lays out once per frame rather than once per card.
-      if (!reduce) {
-        const rects = cards.map((c) => c.getBoundingClientRect());
-        cards.forEach((c, i) => {
-          const a = rects[i];
-          const b = rects[i + 1];
-          if (!b) return;
-          const d = clamp(1 - (b.top - a.top) / a.height);
-          c.style.transform = `scale(${1 - d * 0.06})`;
-          c.style.filter = `brightness(${1 - d * 0.5})`;
-        });
-      }
+      // 3. Service cards: the card underneath shrinks back as the next covers it
+      rects.forEach((a, i) => {
+        const b = rects[i + 1];
+        if (!b) return;
+        const d = clamp(1 - (b.top - a.top) / a.height);
+        cards[i].style.transform = `scale(${1 - d * 0.06})`;
+        cards[i].style.filter = `brightness(${1 - d * 0.5})`;
+      });
 
       // 4. Work: vertical scroll moves the track sideways
       if (hz && track) {
-        const h = pin(hz);
-        track.style.transform = `translateX(${-h * trackOverflow}px)`;
-        if (bar) bar.style.width = `${h * 100}%`;
+        track.style.transform = `translateX(${-hzP * trackOverflow}px)`;
+        if (bar) bar.style.width = `${hzP * 100}%`;
       }
 
       // 5. Climber: drops in once you start scrolling, then lowers himself
@@ -156,8 +155,7 @@ export default function HomeScrollEffects() {
       if (climber && fig && rope) {
         const entry = clamp(y / (vh * 0.7));
         const top = -170 + entry * (vh * 0.14 + 170) + P * vh * 0.52;
-        const o = outro ? outro.getBoundingClientRect().top / vh : 2;
-        const leave = clamp((0.95 - o) / 0.35);
+        const leave = clamp((0.95 - outroTop) / 0.35);
         // `translate`, not `transform`: the idle sway (CSS `rotate`) then
         // pivots on his hands wherever he is, so they stay on the rope
         fig.style.translate = `0 ${top + leave * 60}px`;
@@ -181,18 +179,30 @@ export default function HomeScrollEffects() {
       size();
       frame();
     };
+    // While resizing, measure at most once a frame. Registered before
+    // onScrollFrame's own resize listener, so the new sizes are in place
+    // before it draws the frame.
+    let sizeRaf = 0;
+    const onResize = () => {
+      if (!sizeRaf)
+        sizeRaf = requestAnimationFrame(() => {
+          sizeRaf = 0;
+          size();
+        });
+    };
 
     size();
     drawClimber();
+    window.addEventListener("resize", onResize);
     const stopScrolling = onScrollFrame(frame);
-    window.addEventListener("resize", remeasure);
     window.addEventListener("load", remeasure);
     let alive = true;
     document.fonts?.ready.then(() => alive && remeasure());
     return () => {
       alive = false;
       stopScrolling();
-      window.removeEventListener("resize", remeasure);
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(sizeRaf);
       window.removeEventListener("load", remeasure);
       window.clearTimeout(idleTimer);
       io.disconnect();

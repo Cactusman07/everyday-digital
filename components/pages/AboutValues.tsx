@@ -4,7 +4,7 @@
 import Link from "next/link";
 import OutlineIcon from "@/components/shared/OutlineIcon";
 import type { ReactNode } from "react";
-import CaseStudyCards from "@/components/shared/CaseStudyCards";
+import WorkCards, { caseStudyCard } from "@/components/shared/WorkCards";
 import { CASE_STUDIES } from "@/lib/case-studies";
 
 /** The 20px outline icon used on each value card. */
@@ -156,7 +156,7 @@ export function RecentWork() {
   return (
     <section className="mt-10">
       <SectionTitle>Recent work</SectionTitle>
-      <CaseStudyCards studies={CASE_STUDIES} />
+      <WorkCards cards={CASE_STUDIES.map(caseStudyCard)} />
     </section>
   );
 }

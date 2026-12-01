@@ -45,7 +45,7 @@ export default function ServiceGrid({ services }: { services: WPService[] }) {
                   />
                 )
               )}
-              <h2 className="edd-card__title">{item.title}</h2>
+              <h2 className="edd-card__title display-face">{item.title}</h2>
               {meta && (
                 <span className="svc-grid__word">Every Day {meta.word}</span>
               )}

@@ -57,7 +57,7 @@ export default function OffTheClock() {
             have managed lately.
           </p>
           <div
-            className="scoreboard"
+            className="scoreboard display-face"
             role="img"
             aria-label="Full time: Every Day Digital 1, Man Utd 0. Goal in the 90th minute: delivered on time."
           >

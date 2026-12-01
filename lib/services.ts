@@ -183,7 +183,7 @@ export const HERO_WORDS: string[] = HERO_SERVICES.map((s) => s.word);
 export const HERO_COLOURS: string[] = HERO_SERVICES.map((s) => s.colour);
 
 /** The default accent: "Every Day Reliability" blue (also --color-accent). */
-const DEFAULT_ACCENT = getServiceMeta("hosting")!.colour;
+export const DEFAULT_ACCENT = getServiceMeta("hosting")!.colour;
 
 /** A service's accent colour, or the default for an unknown slug. */
 export function serviceColour(slug: string): string {

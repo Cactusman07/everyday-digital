@@ -1,5 +1,5 @@
-/* Case study cards: screenshot, sector and summary, in a 2- or 3-column grid.
-   components/shared/CaseStudyCards.tsx (case study "related work"). */
+/* Project cards: screenshot, label, title and summary, in a 2- or 3-column
+   grid (components/shared/WorkCards.tsx). */
 
 .work-grid {
   margin: 30px 0 0;

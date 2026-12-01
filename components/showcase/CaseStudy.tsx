@@ -8,7 +8,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { ProjectJsonLd } from "@/components/seo/JsonLd";
 import ArticleBody from "@/components/shared/ArticleBody";
-import CaseStudyCards from "@/components/shared/CaseStudyCards";
+import WorkCards, { caseStudyCard } from "@/components/shared/WorkCards";
 import PullQuote from "@/components/shared/PullQuote";
 import Reveal from "@/components/shared/Reveal";
 import ShotTransition from "@/components/shared/ShotTransition";
@@ -162,7 +162,7 @@ export default function CaseStudy({ meta, project, testimonials }: Props) {
           <h2 id="related-h" className="display case__related-title">
             Other projects.
           </h2>
-          <CaseStudyCards studies={related} columns={3} />
+          <WorkCards cards={related.map(caseStudyCard)} columns={3} />
         </section>
       </div>
       <SiteFooter />

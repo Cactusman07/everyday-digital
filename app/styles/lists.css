@@ -113,8 +113,6 @@
 }
 /* An h2: undo the site heading defaults (base.css) */
 .post-card__title {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-size: 22px;
   line-height: 1.05;
   letter-spacing: inherit;
@@ -221,8 +219,6 @@
 }
 /* An h2: undo the site heading defaults (base.css) */
 .proj-card__title {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-size: clamp(24px, 2.4vw, 36px);
   line-height: 1;
   letter-spacing: inherit;

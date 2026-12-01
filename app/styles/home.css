@@ -95,8 +95,6 @@
   will-change: clip-path;
 }
 .dive-iris p {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-size: clamp(44px, 9vw, 150px);
   line-height: 0.9;
   text-align: center;
@@ -194,8 +192,6 @@
   line-height: 1;
 }
 .dive-svc__a {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-size: clamp(40px, 6.4vw, 104px);
   line-height: 0.95;
 }
@@ -245,9 +241,7 @@
   color: var(--k);
 }
 .dive-card h3 {
-  font-family: var(--font-display);
   font-weight: 400;
-  text-transform: uppercase;
   letter-spacing: 0;
   font-size: clamp(32px, 4.8vw, 78px);
   line-height: 0.92;
@@ -384,9 +378,7 @@
   transform: scale(1.04);
 }
 .dive-pan h3 {
-  font-family: var(--font-display);
   font-weight: 400;
-  text-transform: uppercase;
   letter-spacing: 0;
   font-size: clamp(26px, 3.2vw, 48px);
   line-height: 1;
@@ -432,8 +424,6 @@
   border-top: 1px solid var(--edd-line);
 }
 .dive-latest__title {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-size: clamp(34px, 4vw, 64px);
   line-height: 0.98;
   margin: 8px 0 18px;
@@ -484,8 +474,6 @@
   color: var(--edd-mute);
 }
 .dive-latest__txt h3 {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-weight: 400;
   font-size: clamp(24px, 2.4vw, 36px);
   line-height: 1.02;

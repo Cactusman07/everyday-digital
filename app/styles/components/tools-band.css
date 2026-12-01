@@ -49,8 +49,6 @@
   height: 84%;
 }
 .tools-band__row--names {
-  font-family: var(--font-display);
-  text-transform: uppercase;
   font-size: clamp(44px, 7.5vw, 120px);
   line-height: 1.05;
   color: transparent;

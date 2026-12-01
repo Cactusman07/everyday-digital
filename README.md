@@ -99,7 +99,7 @@ components/
   layout/                  Header, hero, menu, footer, loading screen, page transitions, magnetic buttons
   home/                    Home page sections and their scroll effects
   pages/                   WordPress page layout, its lists (services, projects, posts, team) and the About page sections
-  showcase/                Blog post, project, service and case-study pages
+  showcase/                Blog post, project and case-study pages; service pages add ServiceSections
   shared/                  Building blocks used across pages (testimonials, FAQ, contact form…)
   seo/                     JSON-LD structured data
 lib/
