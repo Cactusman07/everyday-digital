@@ -60,15 +60,25 @@ Instagram captions can't hold links, so they don't. Which page:
 The box shows which page was linked after each share. The landing page line
 doesn't count as a share of that page for the six-month rule.
 
-**Landing pages are shared on a schedule.** Add an entry to `SCHEDULE` in
-`lib/social/schedule.ts`, e.g. `{ landing: "website-review", on: "2027-01-14" }`,
-and push. Each page is posted with its own caption (`social.post` in
-`lib/landing.ts`) and its tagged link. The cron needs `CRON_SECRET` in Vercel
-(any long random string; Vercel sends it with each cron request). A missed
-day catches up for three days; older entries are ignored. The six-month rule
-applies, so space each page's dates at least six months apart (a test checks).
-To share one straight away instead, POST `{ "type": "landing", "landing": "<slug>" }`
-to `/api/social` with the `SOCIAL_WEBHOOK_SECRET` bearer token.
+**Landing pages are shared every three months** (`lib/social/schedule.ts`):
+WordPress website from 8 Dec 2026, Website review from 15 Dec and Online
+store from 22 Dec, so one goes out each week for three weeks, then the usual
+blog and project posts carry on until the next round in March, June and
+September. Each round uses the page's next caption (`social.posts` in
+`lib/landing.ts`, four each), so the wording changes every time; after the
+fourth it starts again. Add more captions to a page to stretch that out, or
+change `ROTATION` to move the dates. The link's `utm_content` says which
+caption ran (`wording-1` … `wording-4`), so you can compare them in
+Analytics.
+
+- The cron needs `CRON_SECRET` in Vercel (any long random string; Vercel
+  sends it with each run). Without it, nothing is posted.
+- A missed day catches up for three days; anything older is skipped.
+- Landing pages have a two-month repost gap instead of six, so a page is
+  never posted twice in a round, but the three-monthly rounds go out.
+- To share one straight away, POST `{ "type": "landing", "landing": "<slug>",
+"variant": 0 }` to `/api/social` with the `SOCIAL_WEBHOOK_SECRET` bearer
+  token.
 
 - **Test mode is on until you set `SOCIAL_LIVE=1`.** Captions are written and shown
   in the WordPress box, nothing is posted. Publish a test post, read the captions,
@@ -83,7 +93,7 @@ to `/api/social` with the `SOCIAL_WEBHOOK_SECRET` bearer token.
 - **Share again now** in the same box re-sends an item straight away. It is shown to Editors and Administrators only (the `edit_others_posts` capability), since it posts to the company accounts again.
 - Updates never re-post. From WordPress, only blog posts and projects are shared; landing pages go out on the schedule.
 - **Six-month rule:** an item whose link was posted to the Facebook Page in the
-  last six months isn't posted again, even with **Share again now**, and the
+  last six months (two months for a landing page) isn't posted again, even with **Share again now**, and the
   box says when it can be. The Page's own posts are the record (read with
   `pages_read_engagement`), so links shared by hand count too. If the Page
   can't be read, nothing is posted. The rule lives in `lib/social/repost.ts`.

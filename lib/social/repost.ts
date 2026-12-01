@@ -1,6 +1,7 @@
-// The repost rule: a blog post, project or landing page that's been posted in
-// the last six months isn't posted again, whether it comes from publishing,
-// from "Share again now" or from a link already shared by hand. The Facebook
+// The repost rule: a blog post or project that's been posted in the last six
+// months isn't posted again, whether it comes from publishing, from "Share
+// again now" or from a link already shared by hand. Landing pages, which are
+// scheduled every three months, get a two-month gap instead. The Facebook
 // Page's own posts are the record, so nothing else has to be stored.
 
 import { env } from "../env";
@@ -10,6 +11,12 @@ import { LANDING_LINK_CONTENT } from "./utm";
 
 /** How long before the same link can be posted again. */
 export const REPOST_AFTER_MONTHS = 6;
+
+/**
+ * Landing pages are scheduled every three months (lib/social/schedule.ts),
+ * so their gap is shorter: never twice within two months.
+ */
+export const LANDING_REPOST_MONTHS = 2;
 
 /** How many pages of the Page's posts to read (100 each). */
 const MAX_PAGES = 5;
@@ -79,8 +86,8 @@ function postLinks(post: PagePost): string[] {
 }
 
 /**
- * When `url` was last posted to the Facebook Page within the last six
- * months, or undefined if it wasn't (or Facebook isn't set up).
+ * When `url` was last posted to the Facebook Page within the last `months`
+ * (six by default), or undefined if it wasn't (or Facebook isn't set up).
  *
  * @throws If the Page's posts can't be read. Callers treat that as "don't
  *   post", so a failed check never causes a double post.
@@ -88,15 +95,14 @@ function postLinks(post: PagePost): string[] {
 export async function lastPosted(
   url: string,
   now = new Date(),
+  months = REPOST_AFTER_MONTHS,
 ): Promise<Date | undefined> {
   const page = env("FB_PAGE_ID");
   const token = env("FB_PAGE_TOKEN");
   const key = linkKey(url);
   if (!page || !token || !key) return undefined;
 
-  const since = Math.floor(
-    addMonths(now, -REPOST_AFTER_MONTHS).getTime() / 1000,
-  );
+  const since = Math.floor(addMonths(now, -months).getTime() / 1000);
   let next: string | undefined =
     `${graphUrl()}/${page}/posts?fields=created_time,message,attachments` +
     `&since=${since}&limit=100`;
@@ -133,19 +139,20 @@ const nzDate = (d: Date) =>
 
 /**
  * The repost rule for one item: a result to report instead of posting when
- * the item was posted in the last six months (or the check failed), or
+ * the item was posted in the last `months` (or the check failed), or
  * undefined when it's fine to post.
  */
 export async function repostBlock(
   url: string,
   now = new Date(),
+  months = REPOST_AFTER_MONTHS,
 ): Promise<ChannelResult | undefined> {
   try {
-    const last = await lastPosted(url, now);
+    const last = await lastPosted(url, now, months);
     return last
       ? {
           ok: false,
-          skipped: `already posted ${nzDate(last)}; can be posted again from ${nzDate(addMonths(last, REPOST_AFTER_MONTHS))}`,
+          skipped: `already posted ${nzDate(last)}; can be posted again from ${nzDate(addMonths(last, months))}`,
         }
       : undefined;
   } catch (e) {

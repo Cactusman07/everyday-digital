@@ -6,7 +6,8 @@
 // 2. Tags every link for its channel, and adds the matching landing page's
 //    line under a blog post or project (lib/social/landing-links.ts).
 // 3. Checks the repost rule: an item posted to the Facebook Page in the last
-//    six months isn't posted again (lib/social/repost.ts).
+//    six months (two for a landing page) isn't posted again
+//    (lib/social/repost.ts).
 // 4. Posts to Facebook, Instagram and LinkedIn (lib/social/channels.ts).
 //
 // Test mode is on until SOCIAL_LIVE=1: captions are written and returned, and
@@ -23,7 +24,11 @@ import {
   postLinkedIn,
 } from "./channels";
 import { addLinks, landingFor } from "./landing-links";
-import { repostBlock } from "./repost";
+import {
+  LANDING_REPOST_MONTHS,
+  REPOST_AFTER_MONTHS,
+  repostBlock,
+} from "./repost";
 import type { Captions, ChannelResult, SharePayload } from "./types";
 
 export interface ShareResult {
@@ -55,8 +60,12 @@ export async function share(payload: SharePayload): Promise<ShareResult> {
   const captions = addLinks(written.captions, payload, landing);
   const dryRun = env("SOCIAL_LIVE") !== "1";
 
-  // Posted in the last six months (or the check failed): post nothing
-  const blocked = await repostBlock(payload.url);
+  // Posted recently (or the check failed): post nothing
+  const blocked = await repostBlock(
+    payload.url,
+    new Date(),
+    payload.type === "landing" ? LANDING_REPOST_MONTHS : REPOST_AFTER_MONTHS,
+  );
 
   let results: Record<string, ChannelResult>;
   if (blocked) {

@@ -30,11 +30,13 @@ export interface LandingPage {
   /** Pre-selects this service in the contact form. */
   formService: ServiceSlug;
   /**
-   * Social posting (lib/social). `post` is the caption when the page itself
-   * is shared (lib/social/schedule.ts); `cta` is the line, followed by the
-   * page's link, added to blog posts and projects on the same subject.
+   * Social posting (lib/social). `posts` are the captions for sharing the
+   * page itself: the schedule (lib/social/schedule.ts) posts it every three
+   * months, using the next caption each time and starting again after the
+   * last. Only use facts that are on the page. `cta` is the line, followed by
+   * the page's link, added under blog posts and projects on the same subject.
    */
-  social: { post: string; cta: string };
+  social: { posts: string[]; cta: string };
 }
 
 const HOSTING_FAQ: FaqItem = {
@@ -113,7 +115,12 @@ export const LANDING_PAGES: LandingPage[] = [
     cta: "Start my website",
     formService: "website-design",
     social: {
-      post: `Need a website that's easy to run? We design and build WordPress websites from ${dollars(PRICES.website)} + GST, at a fixed price agreed before we start. Mobile-first and fast, with the search basics set up and your own login to update it. It starts with a free 20-minute call.`,
+      posts: [
+        `Need a website that's easy to run? We design and build WordPress websites from ${dollars(PRICES.website)} + GST, at a fixed price agreed before we start. Mobile-first and fast, with the search basics set up and your own login to update it. It starts with a free 20-minute call.`,
+        `A good website doesn't have to be a big project. Ours start with a free 20-minute call, then you see a design for your home page before anything is built. Simple WordPress sites start at ${dollars(PRICES.website)} + GST, and most launch within three to four weeks of us receiving your content.`,
+        `Want to update your own website without calling someone every time? We build in WordPress, so you get your own login and a walk-through of editing it. Hosting is ${dollars(PRICES.hostingMonthly)} a month and includes an hour of updates, if you'd rather we did it. Simple sites from ${dollars(PRICES.website)} + GST.`,
+        `No stock templates. Every site we build is designed around your brand, mobile-first and fast, with a contact form, Google Maps, social links and the search basics set up. Simple WordPress websites from ${dollars(PRICES.website)} + GST, at a fixed price agreed before we start. Auckland-based, working NZ-wide.`,
+      ],
       cta: `Need a new website? Simple WordPress sites start at ${dollars(PRICES.website)} + GST:`,
     },
   },
@@ -168,7 +175,12 @@ export const LANDING_PAGES: LandingPage[] = [
     cta: "Book my review",
     formService: "website-reviews",
     social: {
-      post: "Is your website bringing in the enquiries it should? Our website review checks search visibility, AI search readiness, speed, security and usability, then gives you a plain-English report with every issue in the order to fix it. Fixed price, agreed after a free chat.",
+      posts: [
+        "Is your website bringing in the enquiries it should? Our website review checks search visibility, AI search readiness, speed, security and usability, then gives you a plain-English report with every issue in the order to fix it. Fixed price, agreed after a free chat.",
+        "Most websites need fixing, not replacing. Our website review tells you what's holding yours back, in plain English and in the order to fix it. Fix it yourself, hand the list to any developer, or ask us to quote. Fixed price, agreed after a free chat.",
+        "Can ChatGPT, Gemini and Google AI Overviews find and understand your business? Our website review checks your AI search readiness alongside search visibility, speed, security and usability, and lists every issue in priority order. Any site, on any platform.",
+        "Slow on mobile, hard to find on Google, or not turning visitors into enquiries? We test and measure your site, Search Console and your Google profile, then give you one prioritised list of what to fix, in plain English. Fixed price, agreed after a free chat.",
+      ],
       cta: "Want to know what's holding your website back? Get a website review:",
     },
   },
@@ -226,7 +238,12 @@ export const LANDING_PAGES: LandingPage[] = [
     cta: "Start my store",
     formService: "ecommerce",
     social: {
-      post: "Thinking about selling online? We build Shopify and WooCommerce stores that are set up correctly first time, optimised and monitored regularly, connected to your systems, and automated and integrated where possible. We run an online store ourselves. Fixed price, agreed after a free chat.",
+      posts: [
+        "Thinking about selling online? We build Shopify and WooCommerce stores that are set up correctly first time, optimised and monitored regularly, connected to your systems, and automated and integrated where possible. We run an online store ourselves. Fixed price, agreed after a free chat.",
+        "Shopify or WooCommerce? We'll recommend one based on your products, volumes and what else you run, then design and build your store and test it with real orders before launch. Fixed price, agreed after a free chat.",
+        "Moving from Wix, Squarespace or an old store? We move your products, customers and orders across, with redirects so you keep your search rankings. Shopify or WooCommerce, at a fixed price agreed after a free chat.",
+        "Your online store should work with the rest of your business. We connect stores to accounting, point-of-sale and inventory systems, and automate the manual steps where we can. It's one of our most common jobs, and we run an online store ourselves.",
+      ],
       cta: "Planning an online store? Here's how we set them up:",
     },
   },

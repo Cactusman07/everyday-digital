@@ -73,12 +73,18 @@ describe("POST /api/social", () => {
     );
   });
 
-  it("shares a landing page by its slug", async () => {
+  it("shares a landing page by its slug, with the caption asked for", async () => {
     const json = await (
       await POST(req({ type: "landing", landing: "website-review" }, SECRET))
     ).json();
     expect(json.landing).toBeNull();
     expect(json.captions.linkedin).toMatch(/^Is your website bringing in/);
+    const third = await (
+      await POST(
+        req({ type: "landing", landing: "website-review", variant: 2 }, SECRET),
+      )
+    ).json();
+    expect(third.captions.linkedin).toMatch(/^Can ChatGPT, Gemini/);
     expect(
       (await POST(req({ type: "landing", landing: "nope" }, SECRET))).status,
     ).toBe(400);

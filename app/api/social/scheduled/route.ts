@@ -1,6 +1,7 @@
 // GET /api/social/scheduled — run once a day by Vercel Cron (vercel.json).
-// Shares the landing pages that are due in lib/social/schedule.ts, one after
-// another, through the same steps as POST /api/social (lib/social/share.ts).
+// Shares the landing pages that are due in lib/social/schedule.ts (each with
+// the caption for its round), one after another, through the same steps as
+// POST /api/social (lib/social/share.ts).
 //
 // Vercel sends `Authorization: Bearer <CRON_SECRET>` when the CRON_SECRET
 // environment variable is set; without it, the route refuses to run.
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest) {
   const shared: (ShareResult | { ok: false; error: string })[] = [];
   for (const due of dueShares()) {
     try {
-      shared.push(await share(landingPayload(due.landing)));
+      shared.push(await share(landingPayload(due.landing, due.round)));
     } catch (e) {
       shared.push({
         ok: false,

@@ -168,9 +168,8 @@ describe("addLinks", () => {
     const c = addLinks(fallbackCaptions(lp), lp);
     expect(c.facebook).toMatch(/^Is your website bringing in the enquiries/);
     expect(c.facebook).toMatch(
-      /\/lp\/website-review\?utm_source=facebook&utm_medium=social&utm_campaign=lp-website-review$/,
+      /\/lp\/website-review\?utm_source=facebook&utm_medium=social&utm_campaign=lp-website-review&utm_content=wording-1$/,
     );
-    expect(c.facebook).not.toContain("utm_content");
   });
 });
 
@@ -197,9 +196,11 @@ describe("utm", () => {
 });
 
 describe("landing pages", () => {
-  it("each has a social caption and call to action", () => {
+  it("each has several social captions and a call to action", () => {
     for (const page of LANDING_PAGES) {
-      expect(page.social.post.length).toBeGreaterThan(80);
+      expect(page.social.posts.length).toBeGreaterThanOrEqual(4);
+      for (const post of page.social.posts)
+        expect(post.length).toBeGreaterThan(80);
       expect(page.social.cta).toMatch(/[:?]$/);
     }
   });

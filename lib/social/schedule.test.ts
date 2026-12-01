@@ -1,51 +1,79 @@
 import { describe, expect, it } from "vitest";
 import { getLandingPage } from "../landing";
-import { addMonths, REPOST_AFTER_MONTHS } from "./repost";
-import { SCHEDULE, dueShares, nzDay } from "./schedule";
+import { landingCaptions } from "./landing-links";
+import { LANDING_REPOST_MONTHS } from "./repost";
+import {
+  EVERY_MONTHS,
+  ROTATION,
+  dueShares,
+  nzDay,
+  roundDate,
+} from "./schedule";
+import { landingPayload } from "./types";
+
+const rotation = [
+  { landing: "wordpress-website", firstOn: "2026-12-08" },
+  { landing: "website-review", firstOn: "2026-12-15" },
+];
+/** 9am on a New Zealand date, which is still the day before in UTC. */
+const nzMorning = (day: string) => {
+  const d = new Date(`${day}T20:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d;
+};
 
 describe("dueShares", () => {
-  const schedule = [
-    { landing: "online-store", on: "2026-12-10" },
-    { landing: "website-review", on: "2026-12-07" },
-    { landing: "wordpress-website", on: "2026-12-06" },
-  ];
-  // 9am on 10 Dec in New Zealand is still 9 Dec in UTC
-  const nzMorning = new Date("2026-12-09T20:00:00Z");
-
   it("uses the New Zealand date", () => {
-    expect(nzDay(nzMorning)).toBe("2026-12-10");
+    expect(nzDay(nzMorning("2026-12-08"))).toBe("2026-12-08");
   });
 
-  it("returns today's entries and catches up on the last three days", () => {
-    expect(dueShares(nzMorning, schedule).map((s) => s.landing)).toEqual([
-      "online-store",
-      "website-review",
+  it("posts each page every three months, with the round for its caption", () => {
+    expect(dueShares(nzMorning("2026-12-08"), rotation)).toEqual([
+      { landing: "wordpress-website", on: "2026-12-08", round: 0 },
+    ]);
+    expect(dueShares(nzMorning("2027-03-15"), rotation)).toEqual([
+      { landing: "website-review", on: "2027-03-15", round: 1 },
+    ]);
+    expect(dueShares(nzMorning("2027-12-08"), rotation)).toEqual([
+      { landing: "wordpress-website", on: "2027-12-08", round: 4 },
     ]);
   });
 
-  it("ignores future entries", () => {
-    expect(dueShares(new Date("2026-12-04T20:00:00Z"), schedule)).toEqual([]);
+  it("catches up on a missed day, but not after three days", () => {
+    expect(dueShares(nzMorning("2026-12-11"), rotation)).toHaveLength(1);
+    expect(dueShares(nzMorning("2026-12-12"), rotation)).toEqual([]);
+  });
+
+  it("posts nothing before a page's first date or between rounds", () => {
+    expect(dueShares(nzMorning("2026-12-01"), rotation)).toEqual([]);
+    expect(dueShares(nzMorning("2027-01-20"), rotation)).toEqual([]);
   });
 });
 
-describe("SCHEDULE", () => {
-  it("only lists real landing pages and valid dates", () => {
-    for (const s of SCHEDULE) {
-      expect(getLandingPage(s.landing), s.landing).toBeDefined();
-      expect(s.on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(Number.isNaN(Date.parse(s.on))).toBe(false);
+describe("ROTATION", () => {
+  it("lists real landing pages on days every month has", () => {
+    for (const r of ROTATION) {
+      expect(getLandingPage(r.landing), r.landing).toBeDefined();
+      expect(r.firstOn).toMatch(/^\d{4}-\d{2}-(0[1-9]|1\d|2[0-8])$/);
+      expect(roundDate(r, 1)).toBe(
+        `${roundDate(r, 1).slice(0, 8)}${r.firstOn.slice(8)}`,
+      );
     }
   });
 
-  it("spaces each page six months apart, or the repost rule would skip it", () => {
-    for (const a of SCHEDULE)
-      for (const b of SCHEDULE)
-        if (a !== b && a.landing === b.landing && a.on <= b.on)
-          expect(
-            nzDay(
-              addMonths(new Date(`${a.on}T00:00:00Z`), REPOST_AFTER_MONTHS),
-            ) <= b.on,
-            `${a.landing} on ${a.on} and ${b.on}`,
-          ).toBe(true);
+  it("leaves the repost rule room to post each round", () => {
+    expect(LANDING_REPOST_MONTHS).toBeLessThan(EVERY_MONTHS);
+  });
+
+  it("uses a different caption each round until they run out", () => {
+    for (const r of ROTATION) {
+      const { posts } = getLandingPage(r.landing)!.social;
+      const captions = posts.map(
+        (_, round) =>
+          landingCaptions(landingPayload(r.landing, round)).facebook,
+      );
+      expect(new Set(captions).size).toBe(posts.length);
+      expect(landingPayload(r.landing, posts.length).variant).toBe(0);
+    }
   });
 });

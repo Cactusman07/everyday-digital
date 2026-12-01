@@ -73,10 +73,10 @@ export function landingFor(p: SharePayload): LandingPage | undefined {
   return (p.landing && getLandingPage(p.landing)) || matchLanding(p);
 }
 
-/** Captions for sharing a landing page itself, from its `social.post`. */
+/** Captions for sharing a landing page itself, from its `social.posts`. */
 export function landingCaptions(p: SharePayload): Captions {
   const page = getLandingPage(p.landing ?? "");
-  const post = page?.social.post ?? p.excerpt ?? p.title;
+  const post = page?.social.posts[p.variant ?? 0] ?? p.excerpt ?? p.title;
   return {
     linkedin: `${post}\n\n${p.url}`,
     facebook: `${post}\n\n${p.url}`,

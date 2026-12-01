@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/social/schedule", async (original) => ({
   ...(await original<typeof import("@/lib/social/schedule")>()),
   dueShares: () => [
-    { landing: "online-store", on: "2026-12-10" },
-    { landing: "gone", on: "2026-12-10" },
+    { landing: "online-store", on: "2027-03-22", round: 1 },
+    { landing: "gone", on: "2027-03-22", round: 0 },
   ],
 }));
 
@@ -37,8 +37,9 @@ describe("GET /api/social/scheduled", () => {
     const json = await (await GET(req("cron-secret"))).json();
     expect(json.shared).toHaveLength(2);
     expect(json.shared[0]).toMatchObject({ ok: true, dryRun: true });
+    // The second round's caption, and its wording tagged on the link
     expect(json.shared[0].captions.facebook).toMatch(
-      /^Thinking about selling online\?[\s\S]+\/lp\/online-store\?utm_source=facebook&utm_medium=social&utm_campaign=lp-online-store$/,
+      /^Shopify or WooCommerce\?[\s\S]+\/lp\/online-store\?utm_source=facebook&utm_medium=social&utm_campaign=lp-online-store&utm_content=wording-2$/,
     );
     expect(json.shared[1]).toEqual({
       ok: false,

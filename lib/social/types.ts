@@ -29,6 +29,8 @@ export interface SharePayload {
    * its own slug.
    */
   landing?: string;
+  /** For a landing page: which of its captions to use (0 = the first). */
+  variant?: number;
 }
 
 /** The channels a post goes to, in the order captions are written. */
@@ -53,7 +55,8 @@ export function parseSharePayload(body: unknown): SharePayload {
   if (b.type === "landing") {
     const page = getLandingPage(typeof b.landing === "string" ? b.landing : "");
     if (!page) throw new Error("landing must be a landing page slug");
-    return landingPayload(page.slug);
+    const variant = Number.isInteger(b.variant) ? Number(b.variant) : 0;
+    return landingPayload(page.slug, variant);
   }
   const type = toContentType(typeof b.type === "string" ? b.type : undefined);
   if (type !== "post" && type !== "project")
@@ -84,11 +87,12 @@ export function parseSharePayload(body: unknown): SharePayload {
 }
 
 /**
- * The payload for sharing a landing page itself.
+ * The payload for sharing a landing page itself, with one of its captions.
+ * Past the last caption, it starts again from the first.
  *
  * @throws If there's no landing page with that slug.
  */
-export function landingPayload(slug: string): SharePayload {
+export function landingPayload(slug: string, variant = 0): SharePayload {
   const page = getLandingPage(slug);
   if (!page) throw new Error(`no landing page "${slug}"`);
   return {
@@ -97,6 +101,7 @@ export function landingPayload(slug: string): SharePayload {
     excerpt: page.description,
     url: absoluteUrl(`/lp/${page.slug}`),
     landing: page.slug,
+    variant: Math.abs(variant) % page.social.posts.length,
   };
 }
 
