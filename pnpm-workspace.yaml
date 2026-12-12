@@ -1,3 +1,9 @@
 overrides:
   # jsx-a11y imports minimatch 3's default export; keep it on the patched 3.x line
   eslint-plugin-jsx-a11y>minimatch: ^3.1.5
+
+peerDependencyRules:
+  allowedVersions:
+    # jsx-a11y 6.10.2 is the latest release and its peer range stops at ESLint 9,
+    # but its rules load and run under ESLint 10. Drop this once it lists 10.
+    eslint-plugin-jsx-a11y>eslint: "10"
