@@ -1,5 +1,6 @@
 # Dependabot opens pull requests to keep dependencies current. CI checks
-# each one; nothing merges by itself.
+# each one. Minor and patch updates merge by themselves once CI passes (see
+# workflows/dependabot-auto-merge.yml); major updates wait for a person.
 version: 2
 updates:
   # The pinned action SHAs in .github/ (it updates the SHA and its comment)
