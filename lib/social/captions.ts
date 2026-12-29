@@ -127,10 +127,11 @@ export async function writeCaptions(
         { role: "user", content: prompt(p, SHARE_WORDING[p.type].subject) },
       ],
     });
-    if (response.stop_reason === "refusal")
-      throw new Error(
-        `declined (${response.stop_details?.category ?? "unknown"})`,
-      );
+    if (response.stop_reason === "refusal") {
+      const details = response.stop_details;
+      const category = details?.type === "refusal" ? details.category : null;
+      throw new Error(`declined (${category ?? "unknown"})`);
+    }
     const text = response.content
       .map((b) => (b.type === "text" ? b.text : ""))
       .join("");
